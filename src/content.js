@@ -1,159 +1,396 @@
-// Todo o texto do site vive aqui. PT e EN lado a lado.
+// Todo o conteúdo do site fica aqui: dados pessoais, projetos e os textos em PT, EN e ES.
 
 export const profile = {
   name: 'Rafael Olimpio',
   fullName: 'Rafael Olimpio Maia',
   initials: 'RO',
+  location: 'João Pessoa, PB',
   github: 'https://github.com/rafaelolimpiomaia',
+  githubHandle: 'rafaelolimpiomaia',
   linkedin: 'https://www.linkedin.com/in/rafaelolimpiomaia/',
+  linkedinHandle: 'in/rafaelolimpiomaia',
   email: 'rafamaia1011@gmail.com',
-  cv: '/curriculo-olimpio.pdf', // coloque o PDF em public/
-  photo: '/img/foto.jpg',       // coloque sua foto em public/img/
+  cv: '/curriculo-olimpio.pdf', // coloque o PDF em public/ (sem ele, o botão não aparece)
+  photo: '/img/foto.jpg', //       coloque sua foto em public/img/ (sem ela, aparece o monograma)
 };
 
-// level (0–100) só controla o tamanho da barra; nenhum número aparece no site.
+export const LANGS = ['pt', 'en', 'es'];
+
+// Habilidades agrupadas. Sem barras nem porcentagens: a lista diz o que você usa.
 export const skillGroups = [
-  { id: 'backend', items: [
-    ['Python', 92], ['Django', 86], ['Java', 78], ['FastAPI', 76], ['Node.js', 72], ['REST APIs', 88] ] },
-  { id: 'front', items: [
-    ['JavaScript', 88], ['React', 84], ['HTML', 96], ['CSS', 91], ['Bootstrap', 88] ] },
-  { id: 'data', items: [
-    ['SQL', 90], ['PostgreSQL', 84], [{ pt: 'Modelagem de dados', en: 'Data modeling' }, 84] ] },
-  { id: 'tools', items: [
-    ['Git & GitHub', 92], [{ pt: 'Pacote Office', en: 'Microsoft Office' }, 95], [{ pt: 'Inteligência Artificial', en: 'Artificial Intelligence' }, 90], ['Docker', 72], ['GitLab', 76], [{ pt: 'Documentação', en: 'Documentation' }, 86] ] },
+  { id: 'backend', items: ['Python', 'Django', 'Django REST Framework', 'Java', 'FastAPI', 'Node.js', 'REST APIs'] },
+  { id: 'front', items: ['JavaScript', 'React', 'HTML', 'CSS', 'Bootstrap'] },
+  { id: 'data', items: ['SQL', 'PostgreSQL', 'SQLite', { pt: 'Modelagem de dados', en: 'Data modeling', es: 'Modelado de datos' }] },
+  {
+    id: 'tools',
+    items: [
+      'Git', 'GitHub', 'GitLab', 'Docker',
+      { pt: 'Pacote Office', en: 'Microsoft Office', es: 'Microsoft Office' },
+      { pt: 'Documentação técnica', en: 'Technical documentation', es: 'Documentación técnica' },
+      { pt: 'IA no desenvolvimento', en: 'AI-assisted development', es: 'IA en el desarrollo' },
+    ],
+  },
 ];
 
-// Nomes idênticos aos repositórios em github.com/rafaelolimpiomaia
-export const projectMeta = [
-  { id: 'agendamento-saas',
+const shot = (n, pt, en, es) => ({ src: `/projetos/agendamento-saas/${String(n).padStart(2, '0')}.webp`, alt: { pt, en, es } });
+
+// Nomes de repositório idênticos aos do GitHub.
+export const projects = [
+  {
+    id: 'agendamento-saas',
     url: 'https://github.com/rafaelolimpiomaia/agendamento-saas',
-    stack: ['Python', 'Django', 'PostgreSQL', 'SQLite', 'HTML5', 'CSS3', 'Bootstrap', 'Bootstrap Icons', 'WhiteNoise', 'dj-database-url', 'python-dotenv', 'Render'] },
-  { id: 'wsBackend-Fabrica26.1',
+    year: '2026',
+    stack: ['Python', 'Django', 'PostgreSQL', 'SQLite', 'Bootstrap', 'WhiteNoise', 'Render'],
+    images: [
+      shot(1, 'Página de vendas do produto, com o plano e o botão para começar', 'Product sales page, with the plan and the button to get started', 'Página de ventas del producto, con el plan y el botón para empezar'),
+      shot(2, 'Calendário mensal do salão, com os agendamentos de cada dia', "The salon's monthly calendar, with each day's appointments", 'Calendario mensual del salón, con las citas de cada día'),
+      shot(3, 'Relatório financeiro com faturamento por dia e serviços mais vendidos', 'Financial report with daily revenue and top services', 'Informe financiero con facturación diaria y servicios más vendidos'),
+      shot(4, 'Cadastro de serviços com preço, duração e opção de horário duplo', 'Service management with price, duration and double-slot option', 'Gestión de servicios con precio, duración y opción de horario doble'),
+      shot(5, 'Lista de clientes com número de agendamentos, faltas e bloqueio', 'Customer list with appointment count, no-shows and blocking', 'Lista de clientes con número de citas, ausencias y bloqueo'),
+      shot(6, 'Área do cliente: escolha do serviço na cor da marca do salão', "Customer area: choosing a service in the salon's brand color", 'Área del cliente: elección del servicio en el color de la marca del salón'),
+      shot(7, 'Área do cliente: os próprios agendamentos, com opção de cancelar', 'Customer area: their own appointments, with the option to cancel', 'Área del cliente: sus propias citas, con opción de cancelar'),
+      shot(8, 'Personalização do salão: nome, endereço, Instagram e cor', 'Salon customization: name, address, Instagram and color', 'Personalización del salón: nombre, dirección, Instagram y color'),
+      shot(9, 'Painel master com métricas de todos os salões', 'Master panel with metrics for every salon', 'Panel maestro con métricas de todos los salones'),
+      shot(10, 'Painel master: lista de salões com status e filtros', 'Master panel: salon list with status and filters', 'Panel maestro: lista de salones con estado y filtros'),
+    ],
+  },
+  {
+    id: 'wsBackend-Fabrica26.1',
     url: 'https://github.com/rafaelolimpiomaia/wsBackend-Fabrica26.1',
-    stack: ['Python', 'Django', 'Django REST Framework', 'SQLite', 'HTML', 'CSS', 'Docker', 'Rick and Morty API'] },
+    year: '2026',
+    stack: ['Python', 'Django', 'Django REST Framework', 'SQLite', 'Docker'],
+    images: [],
+  },
+];
+
+export const certificates = [
+  {
+    id: 'santander-python',
+    title: { pt: 'Python', en: 'Python', es: 'Python' },
+    issuer: 'Santander Open Academy',
+    date: { pt: 'mar. 2026', en: 'Mar 2026', es: 'mar. 2026' },
+    hours: 8,
+    credential: 'OA-2026-0305002326379',
+    file: '/certificados/santander-python.pdf',
+  },
 ];
 
 export const content = {
   pt: {
-    langName: 'PT',
-    nav: [['sobre', 'Sobre'], ['trajetoria', 'Trajetória'], ['projetos', 'Projetos'], ['skills', 'Skills'], ['contato', 'Contato']],
+    langName: 'Português',
+    skip: 'Pular para o conteúdo',
+    nav: [['sobre', 'Sobre'], ['experiencia', 'Experiência'], ['projetos', 'Projetos'], ['skills', 'Habilidades'], ['certificados', 'Certificados'], ['contato', 'Contato']],
+    navLabel: 'Seções',
+    theme: { dark: 'Usar tema escuro', light: 'Usar tema claro' },
     hero: {
       role: 'Desenvolvedor Full Stack',
       sub: 'Estudante de Ciência da Computação',
-      phrases: [
-        ['Foco em', 'desenvolvimento fullstack'],
-        ['Experiência em', 'automação de tarefas'],
-        ['Experiência em', 'Python e Django'],
-        ['Experiência em', 'bancos de dados e SQL'],
-        ['Experiência avançada em', 'Pacote Office'],
-        ['Experiência em', 'manutenção de computadores'],
-      ],
-      lead: 'Construo aplicações web e APIs com atenção à organização do código e ao problema que ele precisa resolver.',
-      available: 'Aberto a estágios e oportunidades',
+      lead: 'Desenvolvo aplicações web e APIs com Python, Django e React, com atenção à organização do código e às necessidades de quem vai usar o sistema.',
+      available: 'Aberto a oportunidades de estágio',
+      contact: 'Fale comigo',
+      cv: 'Currículo',
     },
     about: {
       title: 'Sobre',
       body: [
-        'Sou graduando em Ciência da Computação e gosto de entender o que acontece por trás de uma aplicação, da arquitetura do servidor à interface de quem a usa.',
-        'Hoje meu foco é o desenvolvimento fullstack: APIs, bancos de dados, arquitetura de sistemas e interfaces web. Aprendo construindo — meus projetos incluem sistemas de agendamento multi-tenant e aplicações que consomem APIs REST — e valorizo boas práticas, colaboração e feedback.',
+        'Sou estudante de Ciência da Computação no Centro Universitário de João Pessoa (UNIPÊ) e atuo no desenvolvimento de aplicações web, com foco em back-end, bancos de dados e integração entre sistemas.',
+        'Trabalho principalmente com Python e Django, incluindo o Django REST Framework, e com bancos de dados relacionais como PostgreSQL e SQLite. No front-end, utilizo JavaScript, React, HTML, CSS e Bootstrap. Também tenho conhecimento em Java, FastAPI, Node.js e Docker, além de Git, GitHub e GitLab para o controle de versão.',
+        'Entre meus projetos, destaco um sistema de agendamento multiempresa para salões, barbearias e esmalterias, desenvolvido em dupla, no qual cada estabelecimento dispõe de painel administrativo isolado, área de clientes personalizada e relatórios financeiros. Desenvolvi também uma aplicação em Django que consome uma API REST pública, com cadastro de favoritos e execução em contêiner Docker.',
+        'Atualmente, trabalho como auxiliar administrativo na JMT Service, onde organizo informações e documento processos com planilhas e ferramentas digitais. Essa experiência, somada a um período anterior de atendimento ao cliente no comércio, contribuiu para minha organização, minha comunicação e a compreensão das necessidades de quem utiliza um sistema.',
+        'Busco oportunidades de estágio em desenvolvimento de software, nas quais eu possa contribuir com a equipe e continuar aprimorando minha formação técnica.',
       ],
-      cv: 'Baixar currículo', photoAlt: 'Foto de Rafael Olimpio',
+      facts: [
+        ['Localização', 'João Pessoa, PB'],
+        ['Formação', 'Ciência da Computação, UNIPÊ'],
+        ['Atuação atual', 'Auxiliar administrativo, JMT Service'],
+        ['Idiomas', 'Português (nativo), espanhol (intermediário), inglês (básico)'],
+      ],
+      photoAlt: 'Foto de Rafael Olimpio',
     },
-    journey: {
-      title: 'Trajetória',
-      items: [
-        { kind: 'Formação', state: 'Em andamento', title: 'Ciência da Computação', place: 'UNIPÊ — Centro Universitário de João Pessoa', text: 'Fundamentos de computação, desenvolvimento de software, estruturas de dados e resolução de problemas.' },
-        { kind: 'Experiência', state: 'Atual', title: 'Auxiliar Administrativo', place: 'JMT Service', text: 'Rotinas administrativas e organização de informações, com planilhas e ferramentas digitais para controlar e documentar processos.' },
-        { kind: 'Prática', state: 'Contínua', title: 'Desenvolvimento e tecnologia', place: 'Projetos independentes e estudos', text: 'Desenvolvimento web fullstack, APIs, manutenção de computadores e ferramentas de desenvolvimento.' },
+    experience: {
+      title: 'Experiência',
+      work: 'Profissional',
+      education: 'Formação',
+      current: 'Atual',
+      jobs: [
+        { period: 'Atual', title: 'Auxiliar Administrativo', place: 'JMT Service', text: 'Rotinas administrativas e organização de informações, com planilhas e ferramentas digitais para controlar e documentar processos.', current: true },
+        { period: '2021 – 2022', title: 'Vendedor', place: 'Comércio varejista', text: 'Atendimento direto ao cliente, orientação sobre produtos, organização da loja e apoio à equipe durante um ano e meio.' },
+      ],
+      schools: [
+        { period: 'Em andamento', title: 'Bacharelado em Ciência da Computação', place: 'UNIPÊ, Centro Universitário de João Pessoa', text: 'Estruturas de dados, desenvolvimento de software, bancos de dados e resolução de problemas.', current: true },
+        { period: '2021 – 2023', title: 'Ensino Médio', place: 'ISO Colégio e Curso', text: '' },
       ],
     },
     projects: {
       title: 'Projetos',
-      view: 'Ver repositório', open: 'Abrir',
-      note: 'Os nomes são os mesmos dos repositórios no GitHub.',
-      all: 'Ver todos os repositórios',
+      lead: 'Os nomes dos repositórios são os mesmos do GitHub.',
+      repo: 'Repositório',
+      gallery: 'Ver telas',
+      photos: 'telas',
+      all: 'Ver todos os repositórios no GitHub',
+      highlights: 'Destaques',
       items: {
-        'agendamento-saas': 'Sistema SaaS multi-tenant para gerenciar agendamentos de salões, barbearias e esmalterias. Cada estabelecimento tem painel administrativo isolado, área de clientes personalizada, relatório financeiro e notificações internas, e um painel master controla todos os salões. Desenvolvido em dupla com Erick Amorim.',
-        'wsBackend-Fabrica26.1': 'Aplicação Django que consome a API pública de Rick and Morty para listar personagens e permite salvar favoritos com CRUD completo, evitando duplicações e relacionando cada personagem a uma localização. Inclui Dockerfile para rodar em contêiner.',
+        'agendamento-saas': {
+          name: 'Sistema de agendamento multiempresa',
+          summary: 'Plataforma SaaS para salões, barbearias e esmalterias gerenciarem seus agendamentos. Desenvolvida em dupla com Erick Amorim.',
+          points: [
+            'Painel administrativo isolado para cada estabelecimento',
+            'Área do cliente personalizada com a cor e os dados do salão',
+            'Relatório financeiro e notificações internas',
+            'Painel master para acompanhar todos os salões',
+          ],
+        },
+        'wsBackend-Fabrica26.1': {
+          name: 'Favoritos de Rick and Morty',
+          summary: 'Aplicação Django que consome a API pública de Rick and Morty para listar personagens e permite salvar favoritos.',
+          points: [
+            'CRUD completo de favoritos, sem duplicações',
+            'Cada personagem relacionado a uma localização',
+            'Dockerfile para executar em contêiner',
+          ],
+        },
       },
     },
     skills: {
-      title: 'Skills',
-      groups: { backend: 'Backend e APIs', front: 'Frontend e web', data: 'Dados', tools: 'Ferramentas e práticas' },
-      levels: ['Aprendendo', 'Sólido', 'Avançado'],
+      title: 'Habilidades',
+      groups: { backend: 'Back-end e APIs', front: 'Front-end', data: 'Dados', tools: 'Ferramentas e práticas' },
+    },
+    certs: {
+      title: 'Certificados',
+      view: 'Ver certificado',
+      hours: 'horas',
+      credential: 'Código',
     },
     contact: {
       title: 'Contato',
-      headline: 'Vamos conversar?',
-      text: 'Estou aberto a estágios, oportunidades e conversas sobre desenvolvimento de software. Escolha o canal que preferir.',
-      gmail: 'Enviar e-mail', github: 'Ver meus projetos', linkedin: 'Vamos nos conectar',
-      formTitle: 'Enviar uma mensagem', formSub: 'Preencha os campos e seu aplicativo de e-mail abrirá com tudo pronto para enviar.',
-      phName: 'Seu nome', phEmail: 'seu@email.com', phSubject: 'Sobre o que você quer falar?', phMessage: 'Escreva sua mensagem...',
+      headline: 'Vamos conversar',
+      text: 'Para oportunidades de estágio, projetos ou dúvidas, escreva para o meu e-mail ou envie uma mensagem pelo formulário.',
+      emailLabel: 'E-mail',
+      write: 'Escrever e-mail',
+      copy: 'Copiar',
+      copied: 'Copiado',
+      location: 'Localização',
+      formTitle: 'Enviar uma mensagem',
+      formSub: 'Ao enviar, seu aplicativo de e-mail abre com a mensagem pronta.',
       name: 'Nome', email: 'E-mail', subject: 'Assunto', message: 'Mensagem',
+      phName: 'Seu nome', phEmail: 'seu@email.com', phSubject: 'Sobre o que você quer falar?', phMessage: 'Escreva sua mensagem',
       send: 'Enviar mensagem',
-      sent: 'Seu aplicativo de e-mail foi aberto com a mensagem pronta. É só enviar por lá.',
+      sent: 'Seu aplicativo de e-mail foi aberto com a mensagem pronta.',
+      defaultSubject: 'Contato pelo portfólio',
     },
-    footer: 'Projetado e desenvolvido por Rafael Olimpio com React e Vite.',
+    gallery: { close: 'Fechar', prev: 'Tela anterior', next: 'Próxima tela', of: 'de' },
+    footer: { built: 'Desenvolvido com React e Vite.', top: 'Voltar ao topo' },
   },
+
   en: {
-    langName: 'EN',
-    nav: [['sobre', 'About'], ['trajetoria', 'Journey'], ['projetos', 'Projects'], ['skills', 'Skills'], ['contato', 'Contact']],
+    langName: 'English',
+    skip: 'Skip to content',
+    nav: [['sobre', 'About'], ['experiencia', 'Experience'], ['projetos', 'Projects'], ['skills', 'Skills'], ['certificados', 'Certificates'], ['contato', 'Contact']],
+    navLabel: 'Sections',
+    theme: { dark: 'Use dark theme', light: 'Use light theme' },
     hero: {
       role: 'Full Stack Developer',
       sub: 'Computer Science student',
-      phrases: [
-        ['Focused on', 'fullstack development'],
-        ['Experience in', 'task automation'],
-        ['Experience in', 'Python and Django'],
-        ['Experience in', 'databases and SQL'],
-        ['Advanced experience in', 'Microsoft Office'],
-        ['Experience in', 'computer maintenance'],
-      ],
-      lead: 'I build web applications and APIs with care for how the code is organized and for the problem it has to solve.',
-      available: 'Open to internships and opportunities',
+      lead: 'I build web applications and APIs with Python, Django and React, with attention to code organization and to the needs of the people who will use the system.',
+      available: 'Open to internship opportunities',
+      contact: 'Get in touch',
+      cv: 'Résumé',
     },
     about: {
       title: 'About',
       body: [
-        'I am a Computer Science undergraduate who likes understanding what happens behind an application, from the server architecture to the interface people use.',
-        'My focus today is fullstack development: APIs, databases, systems architecture and web interfaces. I learn by building — my projects include multi-tenant scheduling systems and applications that consume REST APIs — and I value good practices, collaboration and feedback.',
+        'I am a Computer Science student at the University Center of João Pessoa (UNIPÊ), and I work on web application development, with a focus on back end, databases and system integration.',
+        'I work mainly with Python and Django, including Django REST Framework, and with relational databases such as PostgreSQL and SQLite. On the front end, I use JavaScript, React, HTML, CSS and Bootstrap. I also have knowledge of Java, FastAPI, Node.js and Docker, as well as Git, GitHub and GitLab for version control.',
+        'Among my projects, I highlight a multi-tenant scheduling system for salons, barbershops and nail studios, built as a pair, in which each business has an isolated admin panel, a customized customer area and financial reports. I also developed a Django application that consumes a public REST API, with a favorites feature and containerized execution with Docker.',
+        'I currently work as an administrative assistant at JMT Service, where I organize information and document processes using spreadsheets and digital tools. This experience, together with an earlier period in retail customer service, has strengthened my organization, my communication and my understanding of the needs of the people who use a system.',
+        'I am looking for software development internship opportunities where I can contribute to the team and keep improving my technical skills.',
       ],
-      cv: 'Download résumé', photoAlt: 'Photo of Rafael Olimpio',
+      facts: [
+        ['Location', 'João Pessoa, Brazil'],
+        ['Education', 'Computer Science, UNIPÊ'],
+        ['Current role', 'Administrative assistant, JMT Service'],
+        ['Languages', 'Portuguese (native), Spanish (intermediate), English (basic)'],
+      ],
+      photoAlt: 'Photo of Rafael Olimpio',
     },
-    journey: {
-      title: 'Journey',
-      items: [
-        { kind: 'Education', state: 'In progress', title: 'Computer Science', place: 'UNIPÊ — University Center of João Pessoa', text: 'Foundations of computing, software development, data structures and problem solving.' },
-        { kind: 'Experience', state: 'Current', title: 'Administrative Assistant', place: 'JMT Service', text: 'Administrative routines and information management, using spreadsheets and digital tools to control and document processes.' },
-        { kind: 'Practice', state: 'Ongoing', title: 'Development & technology', place: 'Independent projects and study', text: 'Fullstack web development, APIs, computer maintenance and developer tooling.' },
+    experience: {
+      title: 'Experience',
+      work: 'Professional',
+      education: 'Education',
+      current: 'Current',
+      jobs: [
+        { period: 'Current', title: 'Administrative Assistant', place: 'JMT Service', text: 'Administrative routines and information management, using spreadsheets and digital tools to control and document processes.', current: true },
+        { period: '2021 – 2022', title: 'Sales Associate', place: 'Retail', text: 'Direct customer service, product guidance, store organization and team support for a year and a half.' },
+      ],
+      schools: [
+        { period: 'In progress', title: "Bachelor's in Computer Science", place: 'UNIPÊ, University Center of João Pessoa', text: 'Data structures, software development, databases and problem solving.', current: true },
+        { period: '2021 – 2023', title: 'High School', place: 'ISO Colégio e Curso', text: '' },
       ],
     },
     projects: {
       title: 'Projects',
-      view: 'View repository', open: 'Open',
-      note: 'Project names match the repositories on GitHub.',
-      all: 'See all repositories',
+      lead: 'Repository names match the ones on GitHub.',
+      repo: 'Repository',
+      gallery: 'View screens',
+      photos: 'screens',
+      all: 'See all repositories on GitHub',
+      highlights: 'Highlights',
       items: {
-        'agendamento-saas': 'Multi-tenant SaaS to manage appointments for salons, barbershops and nail studios. Each business gets an isolated admin dashboard, a customized customer area, financial reports and internal notifications, while a master panel oversees every salon. Built in a pair with Erick Amorim.',
-        'wsBackend-Fabrica26.1': 'A Django application that consumes the public Rick and Morty API to list characters and lets users save favorites with full CRUD, avoiding duplicates and linking each character to a location. Ships with a Dockerfile to run in a container.',
+        'agendamento-saas': {
+          name: 'Multi-tenant scheduling system',
+          summary: 'A SaaS platform for salons, barbershops and nail studios to manage their appointments. Built as a pair with Erick Amorim.',
+          points: [
+            'Isolated admin panel for each business',
+            'Customer area customized with the salon’s color and details',
+            'Financial report and internal notifications',
+            'Master panel to oversee every salon',
+          ],
+        },
+        'wsBackend-Fabrica26.1': {
+          name: 'Rick and Morty favorites',
+          summary: 'A Django application that consumes the public Rick and Morty API to list characters and lets users save favorites.',
+          points: [
+            'Full favorites CRUD, with no duplicates',
+            'Each character linked to a location',
+            'Dockerfile to run it in a container',
+          ],
+        },
       },
     },
     skills: {
       title: 'Skills',
-      groups: { backend: 'Backend & APIs', front: 'Frontend & web', data: 'Data', tools: 'Tools & practices' },
-      levels: ['Learning', 'Solid', 'Advanced'],
+      groups: { backend: 'Back end & APIs', front: 'Front end', data: 'Data', tools: 'Tools & practices' },
+    },
+    certs: {
+      title: 'Certificates',
+      view: 'View certificate',
+      hours: 'hours',
+      credential: 'Credential',
     },
     contact: {
       title: 'Contact',
-      headline: "Let's talk?",
-      text: "I'm open to internships, opportunities and conversations about software development. Pick the channel you prefer.",
-      gmail: 'Send an email', github: 'See my work', linkedin: "Let's connect",
-      formTitle: 'Send a message', formSub: 'Fill in the fields and your email app will open with everything ready to send.',
-      phName: 'Your name', phEmail: 'you@email.com', phSubject: 'What would you like to talk about?', phMessage: 'Write your message...',
+      headline: "Let's talk",
+      text: 'For internship opportunities, projects or questions, write to my email or send a message through the form.',
+      emailLabel: 'Email',
+      write: 'Write an email',
+      copy: 'Copy',
+      copied: 'Copied',
+      location: 'Location',
+      formTitle: 'Send a message',
+      formSub: 'When you send it, your email app opens with the message ready.',
       name: 'Name', email: 'Email', subject: 'Subject', message: 'Message',
+      phName: 'Your name', phEmail: 'you@email.com', phSubject: 'What would you like to talk about?', phMessage: 'Write your message',
       send: 'Send message',
-      sent: 'Your email app opened with the message ready. Just hit send there.',
+      sent: 'Your email app opened with the message ready.',
+      defaultSubject: 'Contact from your portfolio',
     },
-    footer: 'Designed and built by Rafael Olimpio with React and Vite.',
+    gallery: { close: 'Close', prev: 'Previous screen', next: 'Next screen', of: 'of' },
+    footer: { built: 'Built with React and Vite.', top: 'Back to top' },
+  },
+
+  es: {
+    langName: 'Español',
+    skip: 'Saltar al contenido',
+    nav: [['sobre', 'Sobre mí'], ['experiencia', 'Experiencia'], ['projetos', 'Proyectos'], ['skills', 'Habilidades'], ['certificados', 'Certificados'], ['contato', 'Contacto']],
+    navLabel: 'Secciones',
+    theme: { dark: 'Usar tema oscuro', light: 'Usar tema claro' },
+    hero: {
+      role: 'Desarrollador Full Stack',
+      sub: 'Estudiante de Ciencias de la Computación',
+      lead: 'Desarrollo aplicaciones web y APIs con Python, Django y React, con atención a la organización del código y a las necesidades de quienes van a usar el sistema.',
+      available: 'Abierto a oportunidades de prácticas',
+      contact: 'Contáctame',
+      cv: 'Currículum',
+    },
+    about: {
+      title: 'Sobre mí',
+      body: [
+        'Soy estudiante de Ciencias de la Computación en el Centro Universitario de João Pessoa (UNIPÊ) y me dedico al desarrollo de aplicaciones web, con enfoque en back-end, bases de datos e integración entre sistemas.',
+        'Trabajo principalmente con Python y Django, incluido Django REST Framework, y con bases de datos relacionales como PostgreSQL y SQLite. En el front-end, utilizo JavaScript, React, HTML, CSS y Bootstrap. También tengo conocimientos de Java, FastAPI, Node.js y Docker, además de Git, GitHub y GitLab para el control de versiones.',
+        'Entre mis proyectos, destaco un sistema de reservas multiempresa para salones, barberías y estudios de uñas, desarrollado en pareja, en el que cada establecimiento cuenta con un panel administrativo aislado, un área de clientes personalizada e informes financieros. También desarrollé una aplicación en Django que consume una API REST pública, con registro de favoritos y ejecución en contenedor Docker.',
+        'Actualmente trabajo como auxiliar administrativo en JMT Service, donde organizo información y documento procesos con hojas de cálculo y herramientas digitales. Esta experiencia, junto con un período anterior de atención al cliente en el comercio, fortaleció mi organización, mi comunicación y la comprensión de las necesidades de quienes utilizan un sistema.',
+        'Busco oportunidades de prácticas en desarrollo de software en las que pueda contribuir con el equipo y seguir mejorando mi formación técnica.',
+      ],
+      facts: [
+        ['Ubicación', 'João Pessoa, Brasil'],
+        ['Formación', 'Ciencias de la Computación, UNIPÊ'],
+        ['Puesto actual', 'Auxiliar administrativo, JMT Service'],
+        ['Idiomas', 'Portugués (nativo), español (intermedio), inglés (básico)'],
+      ],
+      photoAlt: 'Foto de Rafael Olimpio',
+    },
+    experience: {
+      title: 'Experiencia',
+      work: 'Profesional',
+      education: 'Formación',
+      current: 'Actual',
+      jobs: [
+        { period: 'Actual', title: 'Auxiliar Administrativo', place: 'JMT Service', text: 'Rutinas administrativas y organización de información, con hojas de cálculo y herramientas digitales para controlar y documentar procesos.', current: true },
+        { period: '2021 – 2022', title: 'Vendedor', place: 'Comercio minorista', text: 'Atención directa al cliente, orientación sobre productos, organización de la tienda y apoyo al equipo durante un año y medio.' },
+      ],
+      schools: [
+        { period: 'En curso', title: 'Licenciatura en Ciencias de la Computación', place: 'UNIPÊ, Centro Universitario de João Pessoa', text: 'Estructuras de datos, desarrollo de software, bases de datos y resolución de problemas.', current: true },
+        { period: '2021 – 2023', title: 'Educación Secundaria', place: 'ISO Colégio e Curso', text: '' },
+      ],
+    },
+    projects: {
+      title: 'Proyectos',
+      lead: 'Los nombres de los repositorios son los mismos que en GitHub.',
+      repo: 'Repositorio',
+      gallery: 'Ver pantallas',
+      photos: 'pantallas',
+      all: 'Ver todos los repositorios en GitHub',
+      highlights: 'Aspectos destacados',
+      items: {
+        'agendamento-saas': {
+          name: 'Sistema de reservas multiempresa',
+          summary: 'Plataforma SaaS para que salones, barberías y estudios de uñas gestionen sus citas. Desarrollada en pareja con Erick Amorim.',
+          points: [
+            'Panel administrativo aislado para cada establecimiento',
+            'Área del cliente personalizada con el color y los datos del salón',
+            'Informe financiero y notificaciones internas',
+            'Panel maestro para supervisar todos los salones',
+          ],
+        },
+        'wsBackend-Fabrica26.1': {
+          name: 'Favoritos de Rick and Morty',
+          summary: 'Aplicación Django que consume la API pública de Rick and Morty para listar personajes y permite guardar favoritos.',
+          points: [
+            'CRUD completo de favoritos, sin duplicados',
+            'Cada personaje relacionado con una ubicación',
+            'Dockerfile para ejecutarla en un contenedor',
+          ],
+        },
+      },
+    },
+    skills: {
+      title: 'Habilidades',
+      groups: { backend: 'Back-end y APIs', front: 'Front-end', data: 'Datos', tools: 'Herramientas y prácticas' },
+    },
+    certs: {
+      title: 'Certificados',
+      view: 'Ver certificado',
+      hours: 'horas',
+      credential: 'Código',
+    },
+    contact: {
+      title: 'Contacto',
+      headline: 'Hablemos',
+      text: 'Para oportunidades de prácticas, proyectos o preguntas, escríbeme a mi correo o envía un mensaje por el formulario.',
+      emailLabel: 'Correo',
+      write: 'Escribir correo',
+      copy: 'Copiar',
+      copied: 'Copiado',
+      location: 'Ubicación',
+      formTitle: 'Enviar un mensaje',
+      formSub: 'Al enviarlo, tu aplicación de correo se abre con el mensaje listo.',
+      name: 'Nombre', email: 'Correo', subject: 'Asunto', message: 'Mensaje',
+      phName: 'Tu nombre', phEmail: 'tu@correo.com', phSubject: '¿Sobre qué quieres hablar?', phMessage: 'Escribe tu mensaje',
+      send: 'Enviar mensaje',
+      sent: 'Tu aplicación de correo se abrió con el mensaje listo.',
+      defaultSubject: 'Contacto desde el portafolio',
+    },
+    gallery: { close: 'Cerrar', prev: 'Pantalla anterior', next: 'Pantalla siguiente', of: 'de' },
+    footer: { built: 'Desarrollado con React y Vite.', top: 'Volver arriba' },
   },
 };

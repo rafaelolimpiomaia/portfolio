@@ -3,8 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0d1017" />
-    <title>Rafael Olimpio — Desenvolvedor Full Stack | Portfólio</title>
+    <meta name="theme-color" content="#111214" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      // Aplica o tema salvo (ou o do sistema) antes da página aparecer, para não piscar.
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.dataset.theme = t;
+        } catch (e) { document.documentElement.dataset.theme = 'dark'; }
+      })();
+    </script>
+    <title>Rafael Olimpio | Desenvolvedor Full Stack</title>
     <meta name="description" content="Portfólio de Rafael Olimpio, desenvolvedor full stack e estudante de Ciência da Computação em João Pessoa. Projetos em Python, Django, React e PostgreSQL." />
     <meta name="author" content="Rafael Olimpio Maia" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -13,7 +24,7 @@
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Rafael Olimpio" />
-    <meta property="og:title" content="Rafael Olimpio — Desenvolvedor Full Stack" />
+    <meta property="og:title" content="Rafael Olimpio | Desenvolvedor Full Stack" />
     <meta property="og:description" content="Projetos e trajetória de um desenvolvedor full stack em formação: Python, Django, React e PostgreSQL." />
     <meta property="og:url" content="%SITE_URL%/" />
     <meta property="og:image" content="%SITE_URL%/og-image.png" />
@@ -21,7 +32,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="pt_BR" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Rafael Olimpio — Desenvolvedor Full Stack" />
+    <meta name="twitter:title" content="Rafael Olimpio | Desenvolvedor Full Stack" />
     <meta name="twitter:description" content="Projetos e trajetória de um desenvolvedor full stack em formação." />
     <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
 
@@ -32,7 +43,9 @@
       "name": "Rafael Olimpio Maia",
       "url": "%SITE_URL%/",
       "jobTitle": "Desenvolvedor Full Stack",
-      "alumniOf": "UNIPÊ — Centro Universitário de João Pessoa",
+      "alumniOf": "UNIPÊ, Centro Universitário de João Pessoa",
+      "email": "mailto:rafamaia1011@gmail.com",
+      "worksFor": { "@type": "Organization", "name": "JMT Service" },
       "address": { "@type": "PostalAddress", "addressLocality": "João Pessoa", "addressRegion": "PB", "addressCountry": "BR" },
       "knowsAbout": ["Python", "Django", "Java", "JavaScript", "React", "PostgreSQL", "REST APIs", "Docker"],
       "sameAs": ["https://github.com/rafaelolimpiomaia", "https://www.linkedin.com/in/rafaelolimpiomaia/"]
@@ -42,10 +55,10 @@
   <body>
     <!-- Conteúdo estático: lido por buscadores e redes sociais antes do JavaScript; o React o substitui ao carregar. -->
     <div id="root">
-      <main style="font-family:system-ui,sans-serif;max-width:640px;margin:15vh auto;padding:0 24px;color:#e6eaf5">
+      <main style="font-family:system-ui,sans-serif;max-width:640px;margin:15vh auto;padding:0 24px">
         <h1>Rafael Olimpio</h1>
         <p>Desenvolvedor Full Stack · Estudante de Ciência da Computação · João Pessoa, PB</p>
-        <p>Foco em desenvolvimento fullstack com Python, Django, Java, JavaScript, React e PostgreSQL.</p>
+        <p>Desenvolvo aplicações web e APIs com Python, Django e React. Contato: <a href="mailto:rafamaia1011@gmail.com">rafamaia1011@gmail.com</a></p>
         <ul>
           <li><a href="https://github.com/rafaelolimpiomaia/agendamento-saas">agendamento-saas</a></li>
           <li><a href="https://github.com/rafaelolimpiomaia/wsBackend-Fabrica26.1">wsBackend-Fabrica26.1</a></li>

@@ -1,393 +1,514 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowRight, ArrowUpRight, BriefcaseBusiness, CheckCircle2, Download, Github, Linkedin, Mail, Send } from 'lucide-react';
-import { content, profile, skillGroups, projectMeta } from './content.js';
+import {
+  ArrowUp, ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, Download, FileText,
+  Github, Images, Linkedin, Mail, MapPin, Moon, Send, Sun, X,
+} from 'lucide-react';
+import { LANGS, certificates, content, profile, projects, skillGroups } from './content.js';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
-import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/fraunces';
 import './styles.css';
 
-const reduceMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pick = (value, lang) => (typeof value === 'string' ? value : value[lang] ?? value.pt);
 
-/* ---------- hooks ---------- */
-const fullText = ([prefix, topic]) => `${prefix} ${topic}`;
-
-// Digita, segura, apaga e passa para a próxima frase.
-function useRotator(phrases) {
-  const [view, setView] = useState({ n: 0, len: reduceMotion() ? fullText(phrases[0]).length : 0 });
-  useEffect(() => {
-    if (reduceMotion()) { setView({ n: 0, len: fullText(phrases[0]).length }); return; }
-    let n = 0; let len = 0; let del = false; let timer;
-    const step = () => {
-      const size = fullText(phrases[n]).length;
-      if (!del) {
-        len += 1; setView({ n, len });
-        if (len === size) { del = true; timer = setTimeout(step, 2200); return; }
-        timer = setTimeout(step, 46);
-      } else {
-        len -= 1; setView({ n, len });
-        if (len === 0) { del = false; n = (n + 1) % phrases.length; timer = setTimeout(step, 380); return; }
-        timer = setTimeout(step, 22);
-      }
-    };
-    setView({ n: 0, len: 0 });
-    timer = setTimeout(step, 700);
-    return () => clearTimeout(timer);
-  }, [phrases]);
-  const text = fullText(phrases[view.n]).slice(0, view.len);
-  const cut = phrases[view.n][0].length + 1;
-  return [text.slice(0, cut), text.slice(cut)];
-}
-
-function useInView(threshold = 0.2) {
-  const ref = useRef(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || seen) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { setSeen(true); io.disconnect(); }
-    }, { threshold });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [seen, threshold]);
-  return [ref, seen];
-}
-
-function getInitialLang() {
+/* ---------- preferências ---------- */
+function initialLang() {
   try {
     const saved = localStorage.getItem('lang');
-    if (saved === 'pt' || saved === 'en') return saved;
-  } catch { /* storage indisponível */ }
-  return navigator.language?.toLowerCase().startsWith('en') ? 'en' : 'pt';
+    if (LANGS.includes(saved)) return saved;
+  } catch { /* sem acesso ao storage */ }
+  const nav = navigator.language?.toLowerCase() ?? '';
+  if (nav.startsWith('es')) return 'es';
+  if (nav.startsWith('en')) return 'en';
+  return 'pt';
 }
 
-
-/* ---------- cursor personalizado: ponto + anel que reage a links e botões ---------- */
-const INTERACTIVE = "a, button, summary, select, label, [role='button']";
-const TEXT_FIELDS = 'input, textarea';
-
-function CustomCursor() {
-  const dot = useRef(null);
-  const ring = useRef(null);
-
+function useTheme() {
+  // O script no index.html já aplicou o tema antes da página aparecer.
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'dark');
   useEffect(() => {
-    if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return undefined;
-    const root = document.documentElement;
-    const calm = reduceMotion();
-    let x = -100; let y = -100; let rx = -100; let ry = -100; let raf = 0; let shown = false;
-
-    const draw = () => {
-      rx = calm ? x : rx + (x - rx) * 0.18;
-      ry = calm ? y : ry + (y - ry) * 0.18;
-      if (dot.current) dot.current.style.transform = `translate3d(${x}px,${y}px,0)`;
-      if (ring.current) ring.current.style.transform = `translate3d(${rx}px,${ry}px,0)`;
-      raf = requestAnimationFrame(draw);
-    };
-
-    const onMove = (e) => {
-      x = e.clientX; y = e.clientY;
-      if (!shown) { shown = true; rx = x; ry = y; root.classList.add('has-cursor', 'cursor-on'); }
-    };
-    const onOver = (e) => {
-      const el = e.target instanceof Element ? e.target : null;
-      root.classList.toggle('cursor-text', !!el?.closest(TEXT_FIELDS));
-      root.classList.toggle('cursor-link', !!el?.closest(INTERACTIVE));
-    };
-    const onDown = () => root.classList.add('cursor-down');
-    const onUp = () => root.classList.remove('cursor-down');
-    const onLeave = () => root.classList.remove('cursor-on');
-    const onEnter = () => { if (shown) root.classList.add('cursor-on'); };
-
-    window.addEventListener('mousemove', onMove, { passive: true });
-    document.addEventListener('mouseover', onOver, { passive: true });
-    window.addEventListener('mousedown', onDown);
-    window.addEventListener('mouseup', onUp);
-    document.documentElement.addEventListener('mouseleave', onLeave);
-    document.documentElement.addEventListener('mouseenter', onEnter);
-    raf = requestAnimationFrame(draw);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseover', onOver);
-      window.removeEventListener('mousedown', onDown);
-      window.removeEventListener('mouseup', onUp);
-      document.documentElement.removeEventListener('mouseleave', onLeave);
-      document.documentElement.removeEventListener('mouseenter', onEnter);
-      root.classList.remove('has-cursor', 'cursor-on', 'cursor-link', 'cursor-text', 'cursor-down');
-    };
-  }, []);
-
-  return (
-    <>
-      <div ref={ring} className="cursor-ring" aria-hidden="true" />
-      <div ref={dot} className="cursor-dot" aria-hidden="true" />
-    </>
-  );
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('theme', theme); } catch { /* ignora */ }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#111214' : '#f5f4f0');
+  }, [theme]);
+  return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))];
 }
 
-/* ---------- pieces ---------- */
-function Skill({ name, level, labels, go, index, lang }) {
-  const text = typeof name === 'string' ? name : name[lang];
-  const label = level >= 85 ? labels[2] : level >= 65 ? labels[1] : labels[0];
-  return (
-    <li className="skill">
-      <div className="skill-row"><span>{text}</span><small>{label}</small></div>
-      <div className="track" role="img" aria-label={`${text}: ${label}`}>
-        <i style={{ transform: go ? `scaleX(${level / 100})` : 'scaleX(0)', transitionDelay: `${index * 80}ms` }} />
-      </div>
-    </li>
-  );
-}
-
-function Project({ meta, desc, ui }) {
-  return (
-    <li className="row project">
-      <div className="project-main">
-        <h3>
-          <a href={meta.url} target="_blank" rel="noreferrer" className="project-link">
-            {meta.id}
-            <ArrowUpRight size={18} aria-hidden="true" />
-            <span className="sr">— {ui.view}</span>
-          </a>
-        </h3>
-        <p>{desc}</p>
-        <ul className="tags" aria-label="Tecnologias">
-          {meta.stack.map((s) => <li key={s}>{s}</li>)}
-        </ul>
-      </div>
-    </li>
-  );
-}
-
-function SectionTitle({ id, children }) {
-  return <h2 className="sec-title" id={id}>{children}</h2>;
-}
-
-function App() {
-  const [lang, setLang] = useState(getInitialLang);
-  const [active, setActive] = useState('sobre');
-  const [photoFailed, setPhotoFailed] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [skillsRef, skillsSeen] = useInView(0.15);
-  const t = content[lang];
-  const [pre, topic] = useRotator(t.hero.phrases);
-
+function useActiveSection(ids) {
+  const [active, setActive] = useState(ids[0]);
   useEffect(() => {
-    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
-    try { localStorage.setItem('lang', lang); } catch { /* ignora */ }
-  }, [lang]);
-
-  useEffect(() => {
-    const ids = ['sobre', 'trajetoria', 'projetos', 'skills', 'contato'];
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.dataset.sec); });
-    }, { rootMargin: '-30% 0px -60% 0px' });
+      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible[0]) setActive(visible[0].target.id);
+    }, { rootMargin: '-25% 0px -60% 0px' });
     ids.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
-    const onScroll = () => {
-      const h = document.documentElement;
-      const max = h.scrollHeight - h.clientHeight;
-      setProgress(max > 0 ? h.scrollTop / max : 0);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => { io.disconnect(); window.removeEventListener('scroll', onScroll); };
-  }, []);
+    return () => io.disconnect();
+  }, [ids]);
+  return active;
+}
 
+// Só mostra "Currículo" se o PDF existir em public/.
+function useFileExists(url) {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    fetch(url, { method: 'HEAD' })
+      .then((r) => { if (alive) setOk(r.ok && (r.headers.get('content-type') || '').includes('pdf')); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [url]);
+  return ok;
+}
+
+function useReveal() {
   useEffect(() => {
     const els = document.querySelectorAll('[data-reveal]');
-    if (reduceMotion()) { els.forEach((el) => el.classList.add('in')); return; }
+    if (reduceMotion()) { els.forEach((el) => el.classList.add('in')); return undefined; }
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
+}
 
-  const subject = lang === 'pt' ? 'Contato pelo portfólio' : 'Contact from your portfolio';
-  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}&su=${encodeURIComponent(subject)}`;
+/* ---------- peças pequenas ---------- */
+function LangSwitch({ lang, setLang }) {
+  return (
+    <div className="lang" role="group" aria-label="Idioma / Language / Idioma">
+      {LANGS.map((l) => (
+        <button key={l} type="button" aria-pressed={lang === l} title={content[l].langName} onClick={() => setLang(l)}>
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ThemeToggle({ theme, toggle, t }) {
+  const label = theme === 'dark' ? t.theme.light : t.theme.dark;
+  return (
+    <button type="button" className="icon-btn" onClick={toggle} aria-label={label} title={label}>
+      {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+    </button>
+  );
+}
+
+function CopyButton({ text, label, done, className = 'btn btn-ghost' }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${text}`;
+    }
+  };
+  return (
+    <button type="button" className={className} onClick={copy} aria-live="polite">
+      {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+      {copied ? done : label}
+    </button>
+  );
+}
+
+function Section({ id, title, children, lead }) {
+  return (
+    <section className="sec" id={id} aria-labelledby={`t-${id}`} data-reveal>
+      <header className="sec-head">
+        <h2 id={`t-${id}`}>{title}</h2>
+        {lead && <p>{lead}</p>}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+/* ---------- galeria de telas (abre por cima da página) ---------- */
+function Gallery({ open, onClose, lang, t }) {
+  const ref = useRef(null);
+  const [i, setI] = useState(0);
+  const images = open?.images ?? [];
+  const go = useCallback((d) => setI((n) => (n + d + images.length) % images.length), [images.length]);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open) {
+      setI(open.start ?? 0);
+      if (!dialog.open) dialog.showModal();
+      document.documentElement.classList.add('no-scroll');
+    } else if (dialog.open) {
+      dialog.close();
+    }
+    return () => document.documentElement.classList.remove('no-scroll');
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, go]);
+
+  const img = images[i];
+  return (
+    <dialog
+      ref={ref}
+      className="gallery"
+      onClose={onClose}
+      onClick={(e) => { if (e.target === ref.current) onClose(); }}
+      aria-label={open ? content[lang].projects.items[open.id].name : undefined}
+    >
+      {img && (
+        <div className="gallery-inner">
+          <div className="gallery-top">
+            <p className="gallery-count">{i + 1} {t.gallery.of} {images.length}</p>
+            <button type="button" className="icon-btn" onClick={onClose} aria-label={t.gallery.close} autoFocus><X size={18} /></button>
+          </div>
+          <figure className="gallery-figure">
+            <img src={img.src} alt={pick(img.alt, lang)} width="1440" height="900" />
+            <figcaption>{pick(img.alt, lang)}</figcaption>
+          </figure>
+          {images.length > 1 && (
+            <>
+              <button type="button" className="icon-btn gallery-nav prev" onClick={() => go(-1)} aria-label={t.gallery.prev}><ChevronLeft size={20} /></button>
+              <button type="button" className="icon-btn gallery-nav next" onClick={() => go(1)} aria-label={t.gallery.next}><ChevronRight size={20} /></button>
+              <div className="gallery-thumbs">
+                {images.map((im, n) => (
+                  <button key={im.src} type="button" aria-current={n === i ? 'true' : undefined} aria-label={`${n + 1}: ${pick(im.alt, lang)}`} onClick={() => setI(n)}>
+                    <img src={im.src} alt="" loading="lazy" width="144" height="90" />
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </dialog>
+  );
+}
+
+/* ---------- projeto ---------- */
+function ProjectCard({ project, lang, t, openGallery }) {
+  const info = t.projects.items[project.id];
+  const hasImages = project.images.length > 0;
+  return (
+    <article className="project">
+      {hasImages ? (
+        <button type="button" className="frame" onClick={() => openGallery(project, 0)} aria-label={`${t.projects.gallery}: ${info.name}`}>
+          <span className="frame-bar" aria-hidden="true"><i /><i /><i /></span>
+          <img src={project.images[0].src} alt={pick(project.images[0].alt, lang)} width="1440" height="900" loading="lazy" />
+          <span className="frame-badge"><Images size={15} aria-hidden="true" />{project.images.length} {t.projects.photos}</span>
+        </button>
+      ) : (
+        <div className="cover" aria-hidden="true">
+          <span className="cover-repo">{project.id}</span>
+          <span className="cover-stack">{project.stack.slice(0, 3).join(' · ')}</span>
+        </div>
+      )}
+
+      <div className="project-body">
+        <p className="project-meta"><span className="mono">{project.id}</span><span>{project.year}</span></p>
+        <h3>{info.name}</h3>
+        <p className="project-summary">{info.summary}</p>
+        <ul className="points" aria-label={t.projects.highlights}>
+          {info.points.map((p) => <li key={p}>{p}</li>)}
+        </ul>
+        <ul className="tags" aria-label="Stack">
+          {project.stack.map((s) => <li key={s}>{s}</li>)}
+        </ul>
+        <div className="project-actions">
+          <a className="btn btn-ghost btn-sm" href={project.url} target="_blank" rel="noreferrer">
+            <Github size={16} aria-hidden="true" />{t.projects.repo}<ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+          {hasImages && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => openGallery(project, 0)}>
+              <Images size={16} aria-hidden="true" />{t.projects.gallery}
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Timeline({ title, items, t }) {
+  return (
+    <div className="timeline-group">
+      <h3 className="group-title">{title}</h3>
+      <ol className="timeline">
+        {items.map((it) => (
+          <li key={it.title} className={it.current ? 'is-current' : ''}>
+            <p className="tl-period">{it.period}</p>
+            <div className="tl-body">
+              <h4>
+                {it.title}
+                {it.current && <span className="pill">{t.experience.current}</span>}
+              </h4>
+              <p className="tl-place">{it.place}</p>
+              {it.text && <p className="tl-text">{it.text}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/* ---------- página ---------- */
+const SECTION_IDS = content.pt.nav.map(([id]) => id);
+
+function App() {
+  const [lang, setLang] = useState(initialLang);
+  const [theme, toggleTheme] = useTheme();
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [gallery, setGallery] = useState(null);
+  const active = useActiveSection(SECTION_IDS);
+  const hasCv = useFileExists(profile.cv);
+  const t = content[lang];
+  const chipsRef = useRef(null);
+  useReveal();
+
+  // Na barra do celular, mantém a seção ativa visível.
+  useEffect(() => {
+    const list = chipsRef.current;
+    const link = list?.querySelector('[aria-current="true"]');
+    if (!list || !link || list.scrollWidth <= list.clientWidth) return;
+    list.scrollTo({ left: link.offsetLeft - (list.clientWidth - link.offsetWidth) / 2, behavior: 'smooth' });
+  }, [active]);
+
+  useEffect(() => {
+    document.documentElement.lang = { pt: 'pt-BR', en: 'en', es: 'es' }[lang];
+    try { localStorage.setItem('lang', lang); } catch { /* ignora */ }
+  }, [lang]);
+
+  const openGallery = (project, start) => setGallery({ ...project, start });
 
   const onSubmit = (e) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const body = `${f.get('message')}\n\n— ${f.get('name')} (${f.get('email')})`;
-    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(f.get('subject'))}&body=${encodeURIComponent(body)}`;
+    const body = `${f.get('message')}\n\n${f.get('name')}\n${f.get('email')}`;
+    const subject = f.get('subject') || t.contact.defaultSubject;
+    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setSent(true);
   };
 
+  const controls = (
+    <div className="controls">
+      <LangSwitch lang={lang} setLang={setLang} />
+      <ThemeToggle theme={theme} toggle={toggleTheme} t={t} />
+    </div>
+  );
+
+  const nav = (variant) => (
+    <nav className={variant} aria-label={t.navLabel}>
+      <ul ref={variant === 'chips' ? chipsRef : undefined}>
+        {t.nav.map(([id, label]) => (
+          <li key={id}>
+            <a href={`#${id}`} aria-current={active === id ? 'true' : undefined}>
+              <span className="nav-line" aria-hidden="true" />{label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+
   return (
     <>
-      <CustomCursor />
-      <div className="progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
-      <div className="layout">
+      <a className="skip" href="#main">{t.skip}</a>
+
+      {/* Barra do topo: só em celular e tablet */}
+      <div className="topbar">
+        <div className="topbar-row">
+          <a href="#top" className="topbar-name"><span className="mono-badge" aria-hidden="true">{profile.initials}</span>{profile.name}</a>
+          {controls}
+        </div>
+        {nav('chips')}
+      </div>
+
+      <div className="layout" id="top">
         <header className="side">
           <div className="side-top">
+            <div className="side-brand">
+              <span className="mono-badge" aria-hidden="true">{profile.initials}</span>
+              {controls}
+            </div>
+
             <h1>{profile.name}</h1>
             <p className="role">{t.hero.role}</p>
-            <p className="sub">{t.hero.sub}</p>
-            <p className="focus" aria-label={fullText(t.hero.phrases[0])}>
-              <span aria-hidden="true">{pre}<strong>{topic}</strong><i className="caret" /></span>
-            </p>
+            <p className="sub">{t.hero.sub} · {profile.location}</p>
             <p className="lead">{t.hero.lead}</p>
+            <p className="status"><span className="dot" aria-hidden="true" />{t.hero.available}</p>
 
-            <a className="open-badge" href="#contato">
-              <span className="open-ico"><BriefcaseBusiness size={18} aria-hidden="true" /></span>
-              <span className="open-text">{t.hero.available}</span>
-              <ArrowRight size={18} className="open-arrow" aria-hidden="true" />
-            </a>
+            <div className="cta">
+              <a className="btn btn-solid" href="#contato"><Mail size={16} aria-hidden="true" />{t.hero.contact}</a>
+              {hasCv && <a className="btn btn-ghost" href={profile.cv} download><Download size={16} aria-hidden="true" />{t.hero.cv}</a>}
+            </div>
 
-            <nav className="nav" aria-label="Principal">
-              <ul>
-                {t.nav.map(([id, label]) => (
-                  <li key={id}>
-                    <a href={`#${id}`} className={active === id ? 'is-active' : ''} aria-current={active === id ? 'true' : undefined}>
-                      <span className="nav-line" />{label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <div className="lang" role="group" aria-label="Idioma / Language">
-                {['pt', 'en'].map((l) => (
-                  <button key={l} className={lang === l ? 'is-on' : ''} aria-pressed={lang === l} onClick={() => setLang(l)}>
-                    {content[l].langName}
-                  </button>
-                ))}
-              </div>
-            </nav>
+            {nav('rail')}
           </div>
 
-          <ul className="socials" aria-label="Redes">
-            <li><a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={22} /></a></li>
-            <li><a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={22} /></a></li>
-            <li><a href={gmailUrl} target="_blank" rel="noreferrer" aria-label="Gmail"><Mail size={22} /></a></li>
+          <ul className="socials" aria-label="Links">
+            <li><a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><Github size={19} /></a></li>
+            <li><a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><Linkedin size={19} /></a></li>
+            <li><a href={`mailto:${profile.email}`} aria-label={t.contact.emailLabel} title={profile.email}><Mail size={19} /></a></li>
           </ul>
         </header>
 
-        <main className="content">
-          <section className="sec" id="sobre" data-sec="sobre" aria-labelledby="t-sobre" data-reveal>
-            <SectionTitle id="t-sobre">{t.about.title}</SectionTitle>
+        <main className="content" id="main">
+          <Section id="sobre" title={t.about.title}>
             <div className="about">
-              <div className="about-text">
+              <div className="prose">
                 {t.about.body.map((p) => <p key={p}>{p}</p>)}
-                <a className="btn" href={profile.cv} download><Download size={16} /> {t.about.cv}</a>
               </div>
-              <figure className="photo">
-                {photoFailed
-                  ? <div className="photo-fallback" role="img" aria-label={t.about.photoAlt}>{profile.initials}</div>
-                  : <img src={profile.photo} alt={t.about.photoAlt} width="240" height="300" loading="lazy" onError={() => setPhotoFailed(true)} />}
-              </figure>
+              <aside className="about-side">
+                <figure className="photo">
+                  {photoFailed
+                    ? <div className="photo-fallback" role="img" aria-label={t.about.photoAlt}>{profile.initials}</div>
+                    : <img src={profile.photo} alt={t.about.photoAlt} width="240" height="300" loading="lazy" onError={() => setPhotoFailed(true)} />}
+                </figure>
+                <dl className="facts">
+                  {t.about.facts.map(([k, v]) => (
+                    <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+                  ))}
+                </dl>
+              </aside>
             </div>
-          </section>
+          </Section>
 
-          <section className="sec" id="trajetoria" data-sec="trajetoria" aria-labelledby="t-traj" data-reveal>
-            <SectionTitle id="t-traj">{t.journey.title}</SectionTitle>
-            <ol className="rows">
-              {t.journey.items.map((it) => (
-                <li className="row journey" key={it.title}>
-                  <p className="meta">{it.kind}<br /><span>{it.state}</span></p>
+          <Section id="experiencia" title={t.experience.title}>
+            <div className="timelines">
+              <Timeline title={t.experience.work} items={t.experience.jobs} t={t} />
+              <Timeline title={t.experience.education} items={t.experience.schools} t={t} />
+            </div>
+          </Section>
+
+          <Section id="projetos" title={t.projects.title} lead={t.projects.lead}>
+            <div className="projects">
+              {projects.map((p) => <ProjectCard key={p.id} project={p} lang={lang} t={t} openGallery={openGallery} />)}
+            </div>
+            <a className="link-out" href={`${profile.github}?tab=repositories`} target="_blank" rel="noreferrer">
+              {t.projects.all}<ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          </Section>
+
+          <Section id="skills" title={t.skills.title}>
+            <dl className="skills">
+              {skillGroups.map((g) => (
+                <div className="skill-row" key={g.id}>
+                  <dt>{t.skills.groups[g.id]}</dt>
+                  <dd>
+                    <ul className="tags">
+                      {g.items.map((it) => <li key={pick(it, 'pt')}>{pick(it, lang)}</li>)}
+                    </ul>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
+
+          <Section id="certificados" title={t.certs.title}>
+            <ul className="certs">
+              {certificates.map((c) => (
+                <li className="cert" key={c.id}>
+                  <span className="cert-ico" aria-hidden="true"><FileText size={20} /></span>
                   <div>
-                    <h3>{it.title}</h3>
-                    <p className="place">{it.place}</p>
-                    <p className="copy">{it.text}</p>
+                    <p className="cert-issuer">{c.issuer}</p>
+                    <h3>{pick(c.title, lang)}</h3>
+                    <p className="cert-meta">{pick(c.date, lang)}{c.hours ? ` · ${c.hours} ${t.certs.hours}` : ''}</p>
+                    {c.credential && <p className="cert-id">{t.certs.credential} <code>{c.credential}</code></p>}
+                    {c.file && (
+                      <a className="text-link" href={c.file} target="_blank" rel="noreferrer">
+                        {t.certs.view}<ArrowUpRight size={14} aria-hidden="true" />
+                      </a>
+                    )}
                   </div>
                 </li>
               ))}
-            </ol>
-          </section>
-
-          <section className="sec" id="projetos" data-sec="projetos" aria-labelledby="t-proj" data-reveal>
-            <SectionTitle id="t-proj">{t.projects.title}</SectionTitle>
-            <ul className="rows">
-              {projectMeta.map((m) => <Project key={m.id} meta={m} desc={t.projects.items[m.id]} ui={t.projects} />)}
             </ul>
-            <a className="link-out" href={`${profile.github}?tab=repositories`} target="_blank" rel="noreferrer">
-              {t.projects.all} <ArrowUpRight size={16} />
-            </a>
-            <p className="note">{t.projects.note}</p>
-          </section>
+          </Section>
 
-          <section className="sec" id="skills" data-sec="skills" aria-labelledby="t-skills" ref={skillsRef} data-reveal>
-            <SectionTitle id="t-skills">{t.skills.title}</SectionTitle>
-            <div className="skills">
-              {skillGroups.map((g) => (
-                <div className="skill-group" key={g.id}>
-                  <h3>{t.skills.groups[g.id]}</h3>
-                  <ul>
-                    {g.items.map(([name, level], i) => (
-                      <Skill key={typeof name === 'string' ? name : name.pt} name={name} level={level} labels={t.skills.levels} go={skillsSeen} index={i} lang={lang} />
-                    ))}
-                  </ul>
+          <Section id="contato" title={t.contact.title}>
+            <div className="contact">
+              <div className="contact-mail">
+                <p className="contact-headline">{t.contact.headline}</p>
+                <p className="contact-text">{t.contact.text}</p>
+                <a className="contact-address" href={`mailto:${profile.email}`}>{profile.email}</a>
+                <div className="contact-actions">
+                  <a className="btn btn-solid" href={`mailto:${profile.email}`}><Mail size={16} aria-hidden="true" />{t.contact.write}</a>
+                  <CopyButton text={profile.email} label={t.contact.copy} done={t.contact.copied} />
                 </div>
-              ))}
+              </div>
+
+              <ul className="channels">
+                <li>
+                  <a href={profile.linkedin} target="_blank" rel="noreferrer">
+                    <Linkedin size={18} aria-hidden="true" />
+                    <span><strong>LinkedIn</strong><small>{profile.linkedinHandle}</small></span>
+                    <ArrowUpRight size={16} aria-hidden="true" className="ch-arrow" />
+                  </a>
+                </li>
+                <li>
+                  <a href={profile.github} target="_blank" rel="noreferrer">
+                    <Github size={18} aria-hidden="true" />
+                    <span><strong>GitHub</strong><small>{profile.githubHandle}</small></span>
+                    <ArrowUpRight size={16} aria-hidden="true" className="ch-arrow" />
+                  </a>
+                </li>
+                <li>
+                  <span className="ch-static">
+                    <MapPin size={18} aria-hidden="true" />
+                    <span><strong>{t.contact.location}</strong><small>{profile.location}</small></span>
+                  </span>
+                </li>
+              </ul>
+
+              <form className="form" onSubmit={onSubmit}>
+                <div className="form-head">
+                  <h3>{t.contact.formTitle}</h3>
+                  <p>{t.contact.formSub}</p>
+                </div>
+                <div className="field">
+                  <label htmlFor="f-name">{t.contact.name}</label>
+                  <input id="f-name" name="name" required autoComplete="name" placeholder={t.contact.phName} />
+                </div>
+                <div className="field">
+                  <label htmlFor="f-email">{t.contact.email}</label>
+                  <input id="f-email" name="email" type="email" required autoComplete="email" placeholder={t.contact.phEmail} />
+                </div>
+                <div className="field wide">
+                  <label htmlFor="f-subject">{t.contact.subject}</label>
+                  <input id="f-subject" name="subject" placeholder={t.contact.phSubject} />
+                </div>
+                <div className="field wide">
+                  <label htmlFor="f-message">{t.contact.message}</label>
+                  <textarea id="f-message" name="message" rows="5" required placeholder={t.contact.phMessage} />
+                </div>
+                <div className="form-foot">
+                  <button className="btn btn-solid" type="submit"><Send size={16} aria-hidden="true" />{t.contact.send}</button>
+                  {sent && <p className="sent" role="status"><Check size={16} aria-hidden="true" />{t.contact.sent}</p>}
+                </div>
+              </form>
             </div>
-          </section>
-
-          <section className="sec" id="contato" data-sec="contato" aria-labelledby="t-contato" data-reveal>
-            <SectionTitle id="t-contato">{t.contact.title}</SectionTitle>
-            <p className="contact-headline">{t.contact.headline}</p>
-            <p className="copy">{t.contact.text}</p>
-
-            <ul className="connect">
-              <li>
-                <a className="conn conn-gmail" href={gmailUrl} target="_blank" rel="noreferrer">
-                  <span className="conn-ico"><Mail size={24} aria-hidden="true" /></span>
-                  <ArrowUpRight className="conn-arrow" size={20} aria-hidden="true" />
-                  <strong>Gmail</strong><small>{t.contact.gmail}</small>
-                </a>
-              </li>
-              <li>
-                <a className="conn conn-github" href={profile.github} target="_blank" rel="noreferrer">
-                  <span className="conn-ico"><Github size={24} aria-hidden="true" /></span>
-                  <ArrowUpRight className="conn-arrow" size={20} aria-hidden="true" />
-                  <strong>GitHub</strong><small>{t.contact.github}</small>
-                </a>
-              </li>
-              <li>
-                <a className="conn conn-linkedin" href={profile.linkedin} target="_blank" rel="noreferrer">
-                  <span className="conn-ico"><Linkedin size={24} aria-hidden="true" /></span>
-                  <ArrowUpRight className="conn-arrow" size={20} aria-hidden="true" />
-                  <strong>LinkedIn</strong><small>{t.contact.linkedin}</small>
-                </a>
-              </li>
-            </ul>
-
-            <form className="form" onSubmit={onSubmit}>
-              <div className="form-head">
-                <h3>{t.contact.formTitle}</h3>
-                <p>{t.contact.formSub}</p>
-              </div>
-              <div className="field">
-                <label htmlFor="f-name">{t.contact.name}</label>
-                <input id="f-name" name="name" required autoComplete="name" placeholder={t.contact.phName} />
-              </div>
-              <div className="field">
-                <label htmlFor="f-email">{t.contact.email}</label>
-                <input id="f-email" name="email" type="email" required autoComplete="email" placeholder={t.contact.phEmail} />
-              </div>
-              <div className="field wide">
-                <label htmlFor="f-subject">{t.contact.subject}</label>
-                <input id="f-subject" name="subject" required placeholder={t.contact.phSubject} />
-              </div>
-              <div className="field wide">
-                <label htmlFor="f-message">{t.contact.message}</label>
-                <textarea id="f-message" name="message" rows="5" required placeholder={t.contact.phMessage} />
-              </div>
-              <div className="form-foot">
-                {sent && <p className="sent" role="status"><CheckCircle2 size={18} aria-hidden="true" />{t.contact.sent}</p>}
-                <button className="btn btn-solid btn-send" type="submit"><Send size={17} aria-hidden="true" />{t.contact.send}</button>
-              </div>
-            </form>
-          </section>
+          </Section>
 
           <footer className="footer">
-            <p>{t.footer}</p>
-            <p>© {new Date().getFullYear()} {profile.fullName}</p>
+            <p>© {new Date().getFullYear()} {profile.fullName}. {t.footer.built}</p>
+            <a href="#top" className="text-link"><ArrowUp size={14} aria-hidden="true" />{t.footer.top}</a>
           </footer>
         </main>
       </div>
+
+      <Gallery open={gallery} onClose={() => setGallery(null)} lang={lang} t={t} />
     </>
   );
 }
