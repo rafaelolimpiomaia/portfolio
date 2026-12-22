@@ -31,8 +31,8 @@ Site pessoal de Rafael Olimpio, desenvolvedor full stack e estudante de Ciência
 É necessário ter o [Node.js](https://nodejs.org) 18 ou superior.
 
 ```bash
-git clone https://github.com/rafaelolimpiomaia/portfolio-olimpio.git
-cd portfolio-olimpio
+git clone https://github.com/rafaelolimpiomaia/portfolio.git
+cd portfolio
 npm install
 npm run dev
 ```
