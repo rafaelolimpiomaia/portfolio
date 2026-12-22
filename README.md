@@ -8,9 +8,10 @@ Site pessoal de Rafael Olimpio, desenvolvedor full stack e estudante de Ciência
 
 - **Três idiomas (PT, EN e ES):** a troca traduz a página inteira.
 - **Tema claro e escuro:** segue a preferência do sistema e guarda a escolha do visitante.
-- **Galeria de telas dos projetos:** navegação por miniaturas, botões e teclado.
+- **Carrossel de telas do projeto**, com miniaturas e visualização ampliada, navegável pelo teclado.
 - **Experiência e formação** em linha do tempo, com destaque para a ocupação atual.
-- **Certificados** com código de verificação e acesso ao PDF.
+- **Certificados** com emissor, data, competências e link para a credencial.
+- **Animações discretas:** entrada em sequência das seções e transição suave ao trocar tema ou idioma.
 - **Contato:** e-mail com botão de copiar e formulário que abre a mensagem pronta no aplicativo de e-mail.
 - **Layout responsivo:** menu lateral fixo no desktop e barra de navegação no topo em telas menores.
 - **Acessibilidade:** link para pular ao conteúdo, foco visível e suporte a `prefers-reduced-motion`.

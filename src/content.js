@@ -54,16 +54,48 @@ export const projects = [
       shot(10, 'Painel master: lista de salões com status e filtros', 'Master panel: salon list with status and filters', 'Panel maestro: lista de salones con estado y filtros'),
     ],
   },
-  {
-    id: 'wsBackend-Fabrica26.1',
-    url: 'https://github.com/rafaelolimpiomaia/wsBackend-Fabrica26.1',
-    year: '2026',
-    stack: ['Python', 'Django', 'Django REST Framework', 'SQLite', 'Docker'],
-    images: [],
-  },
 ];
 
+// Do mais recente ao mais antigo. `url` abre a credencial no site do emissor; `file` é um PDF em public/.
 export const certificates = [
+  {
+    id: 'udemy-front-end',
+    title: {
+      pt: 'Programação Web Front-end: HTML5, CSS3, lógica de programação e JavaScript',
+      en: 'Front-end Web Programming: HTML5, CSS3, programming logic and JavaScript',
+      es: 'Programación Web Front-end: HTML5, CSS3, lógica de programación y JavaScript',
+    },
+    issuer: 'Udemy',
+    date: { pt: 'nov. 2026', en: 'Nov 2026', es: 'nov. 2026' },
+    credential: 'UC-24abacd0-af22-4ba8-b098-748e7653998a',
+    url: 'https://ude.my/UC-24abacd0-af22-4ba8-b098-748e7653998a',
+    skills: ['HTML5', 'CSS', 'JavaScript', { pt: 'Manipulação do DOM', en: 'DOM manipulation', es: 'Manipulación del DOM' }],
+  },
+  {
+    id: 'tetra-ia-revolution',
+    title: 'Imersão IA Revolution',
+    issuer: 'Tetra Educação',
+    date: { pt: 'ago. 2026', en: 'Aug 2026', es: 'ago. 2026' },
+    url: 'https://www.sympla.com.br/baixar-certificado/ZqheBm57MPC3CoyPbRS0QZp1A-MpGwsfX1g95OmBjq8',
+    skills: [
+      { pt: 'Agentes de IA', en: 'AI agents', es: 'Agentes de IA' },
+      { pt: 'Automação de tarefas', en: 'Task automation', es: 'Automatización de tareas' },
+      { pt: 'Engenharia de prompts', en: 'Prompt engineering', es: 'Ingeniería de prompts' },
+    ],
+  },
+  {
+    id: 'hashtag-jornada-python',
+    title: { pt: 'Jornada Python: automação de tarefas', en: 'Jornada Python: task automation', es: 'Jornada Python: automatización de tareas' },
+    issuer: 'Hashtag Treinamentos',
+    date: { pt: 'jul. 2026', en: 'Jul 2026', es: 'jul. 2026' },
+    url: 'https://dlp.hashtagtreinamentos.com/certificado/download?ncf=rafael%20Olimpio&necf=Jornada+Python&dtcf=09%2F07%2F26',
+    skills: [
+      'Python', 'SQL',
+      { pt: 'Automação de processos', en: 'Process automation', es: 'Automatización de procesos' },
+      { pt: 'Análise de dados', en: 'Data analysis', es: 'Análisis de datos' },
+      'Chatbots',
+    ],
+  },
   {
     id: 'santander-python',
     title: { pt: 'Python', en: 'Python', es: 'Python' },
@@ -72,6 +104,7 @@ export const certificates = [
     hours: 8,
     credential: 'OA-2026-0305002326379',
     file: '/certificados/santander-python.pdf',
+    skills: ['Python'],
   },
 ];
 
@@ -95,7 +128,7 @@ export const content = {
       body: [
         'Sou estudante de Ciência da Computação no Centro Universitário de João Pessoa (UNIPÊ) e atuo no desenvolvimento de aplicações web, com foco em back-end, bancos de dados e integração entre sistemas.',
         'Trabalho principalmente com Python e Django, incluindo o Django REST Framework, e com bancos de dados relacionais como PostgreSQL e SQLite. No front-end, utilizo JavaScript, React, HTML, CSS e Bootstrap. Também tenho conhecimento em Java, FastAPI, Node.js e Docker, além de Git, GitHub e GitLab para o controle de versão.',
-        'Entre meus projetos, destaco um sistema de agendamento multiempresa para salões, barbearias e esmalterias, desenvolvido em dupla, no qual cada estabelecimento dispõe de painel administrativo isolado, área de clientes personalizada e relatórios financeiros. Desenvolvi também uma aplicação em Django que consome uma API REST pública, com cadastro de favoritos e execução em contêiner Docker.',
+        'Entre meus projetos, destaco um sistema de agendamento multiempresa para salões, barbearias e esmalterias, desenvolvido em dupla, no qual cada estabelecimento dispõe de painel administrativo isolado, área de clientes personalizada e relatórios financeiros.',
         'Atualmente, trabalho como auxiliar administrativo na JMT Service, onde organizo informações e documento processos com planilhas e ferramentas digitais. Essa experiência, somada a um período anterior de atendimento ao cliente no comércio, contribuiu para minha organização, minha comunicação e a compreensão das necessidades de quem utiliza um sistema.',
         'Busco oportunidades de estágio em desenvolvimento de software, nas quais eu possa contribuir com a equipe e continuar aprimorando minha formação técnica.',
       ],
@@ -123,9 +156,9 @@ export const content = {
     },
     projects: {
       title: 'Projetos',
-      lead: 'Os nomes dos repositórios são os mesmos do GitHub.',
+      lead: 'Um produto completo, da página de vendas ao painel de gestão.',
       repo: 'Repositório',
-      gallery: 'Ver telas',
+      gallery: 'Ampliar telas',
       photos: 'telas',
       all: 'Ver todos os repositórios no GitHub',
       highlights: 'Destaques',
@@ -138,15 +171,6 @@ export const content = {
             'Área do cliente personalizada com a cor e os dados do salão',
             'Relatório financeiro e notificações internas',
             'Painel master para acompanhar todos os salões',
-          ],
-        },
-        'wsBackend-Fabrica26.1': {
-          name: 'Favoritos de Rick and Morty',
-          summary: 'Aplicação Django que consome a API pública de Rick and Morty para listar personagens e permite salvar favoritos.',
-          points: [
-            'CRUD completo de favoritos, sem duplicações',
-            'Cada personagem relacionado a uma localização',
-            'Dockerfile para executar em contêiner',
           ],
         },
       },
@@ -201,7 +225,7 @@ export const content = {
       body: [
         'I am a Computer Science student at the University Center of João Pessoa (UNIPÊ), and I work on web application development, with a focus on back end, databases and system integration.',
         'I work mainly with Python and Django, including Django REST Framework, and with relational databases such as PostgreSQL and SQLite. On the front end, I use JavaScript, React, HTML, CSS and Bootstrap. I also have knowledge of Java, FastAPI, Node.js and Docker, as well as Git, GitHub and GitLab for version control.',
-        'Among my projects, I highlight a multi-tenant scheduling system for salons, barbershops and nail studios, built as a pair, in which each business has an isolated admin panel, a customized customer area and financial reports. I also developed a Django application that consumes a public REST API, with a favorites feature and containerized execution with Docker.',
+        'Among my projects, I highlight a multi-tenant scheduling system for salons, barbershops and nail studios, built as a pair, in which each business has an isolated admin panel, a customized customer area and financial reports.',
         'I currently work as an administrative assistant at JMT Service, where I organize information and document processes using spreadsheets and digital tools. This experience, together with an earlier period in retail customer service, has strengthened my organization, my communication and my understanding of the needs of the people who use a system.',
         'I am looking for software development internship opportunities where I can contribute to the team and keep improving my technical skills.',
       ],
@@ -229,9 +253,9 @@ export const content = {
     },
     projects: {
       title: 'Projects',
-      lead: 'Repository names match the ones on GitHub.',
+      lead: 'A complete product, from the sales page to the management panel.',
       repo: 'Repository',
-      gallery: 'View screens',
+      gallery: 'Enlarge screens',
       photos: 'screens',
       all: 'See all repositories on GitHub',
       highlights: 'Highlights',
@@ -244,15 +268,6 @@ export const content = {
             'Customer area customized with the salon’s color and details',
             'Financial report and internal notifications',
             'Master panel to oversee every salon',
-          ],
-        },
-        'wsBackend-Fabrica26.1': {
-          name: 'Rick and Morty favorites',
-          summary: 'A Django application that consumes the public Rick and Morty API to list characters and lets users save favorites.',
-          points: [
-            'Full favorites CRUD, with no duplicates',
-            'Each character linked to a location',
-            'Dockerfile to run it in a container',
           ],
         },
       },
@@ -307,7 +322,7 @@ export const content = {
       body: [
         'Soy estudiante de Ciencias de la Computación en el Centro Universitario de João Pessoa (UNIPÊ) y me dedico al desarrollo de aplicaciones web, con enfoque en back-end, bases de datos e integración entre sistemas.',
         'Trabajo principalmente con Python y Django, incluido Django REST Framework, y con bases de datos relacionales como PostgreSQL y SQLite. En el front-end, utilizo JavaScript, React, HTML, CSS y Bootstrap. También tengo conocimientos de Java, FastAPI, Node.js y Docker, además de Git, GitHub y GitLab para el control de versiones.',
-        'Entre mis proyectos, destaco un sistema de reservas multiempresa para salones, barberías y estudios de uñas, desarrollado en pareja, en el que cada establecimiento cuenta con un panel administrativo aislado, un área de clientes personalizada e informes financieros. También desarrollé una aplicación en Django que consume una API REST pública, con registro de favoritos y ejecución en contenedor Docker.',
+        'Entre mis proyectos, destaco un sistema de reservas multiempresa para salones, barberías y estudios de uñas, desarrollado en pareja, en el que cada establecimiento cuenta con un panel administrativo aislado, un área de clientes personalizada e informes financieros.',
         'Actualmente trabajo como auxiliar administrativo en JMT Service, donde organizo información y documento procesos con hojas de cálculo y herramientas digitales. Esta experiencia, junto con un período anterior de atención al cliente en el comercio, fortaleció mi organización, mi comunicación y la comprensión de las necesidades de quienes utilizan un sistema.',
         'Busco oportunidades de prácticas en desarrollo de software en las que pueda contribuir con el equipo y seguir mejorando mi formación técnica.',
       ],
@@ -335,9 +350,9 @@ export const content = {
     },
     projects: {
       title: 'Proyectos',
-      lead: 'Los nombres de los repositorios son los mismos que en GitHub.',
+      lead: 'Un producto completo, de la página de ventas al panel de gestión.',
       repo: 'Repositorio',
-      gallery: 'Ver pantallas',
+      gallery: 'Ampliar pantallas',
       photos: 'pantallas',
       all: 'Ver todos los repositorios en GitHub',
       highlights: 'Aspectos destacados',
@@ -350,15 +365,6 @@ export const content = {
             'Área del cliente personalizada con el color y los datos del salón',
             'Informe financiero y notificaciones internas',
             'Panel maestro para supervisar todos los salones',
-          ],
-        },
-        'wsBackend-Fabrica26.1': {
-          name: 'Favoritos de Rick and Morty',
-          summary: 'Aplicación Django que consume la API pública de Rick and Morty para listar personajes y permite guardar favoritos.',
-          points: [
-            'CRUD completo de favoritos, sin duplicados',
-            'Cada personaje relacionado con una ubicación',
-            'Dockerfile para ejecutarla en un contenedor',
           ],
         },
       },

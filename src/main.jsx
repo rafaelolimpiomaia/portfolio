@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import {
-  ArrowUp, ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, Download, FileText,
-  Github, Images, Linkedin, Mail, MapPin, Moon, Send, Sun, X,
+  ArrowUp, ArrowUpRight, Award, Check, ChevronLeft, ChevronRight, Copy, Download,
+  Github, Linkedin, Mail, MapPin, Maximize2, Moon, Send, Sun, X,
 } from 'lucide-react';
 import { LANGS, certificates, content, profile, projects, skillGroups } from './content.js';
 import '@fontsource-variable/geist';
@@ -12,6 +13,27 @@ import './styles.css';
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pick = (value, lang) => (typeof value === 'string' ? value : value[lang] ?? value.pt);
+
+// Troca de tema ou idioma com transição suave, onde o navegador permite.
+function withTransition(update, origin) {
+  if (!document.startViewTransition || reduceMotion()) { update(); return; }
+  const root = document.documentElement;
+  if (origin) root.classList.add('vt-circle');
+  const vt = document.startViewTransition(() => flushSync(update));
+  if (origin) {
+    const { left, top, width, height } = origin.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    vt.ready.then(() => root.animate(
+      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: 600, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' },
+    )).catch(() => {});
+  } else {
+    vt.ready.catch(() => {});
+  }
+  vt.finished.finally(() => root.classList.remove('vt-circle')).catch(() => {});
+}
 
 /* ---------- preferências ---------- */
 function initialLang() {
@@ -28,7 +50,7 @@ function initialLang() {
 function useTheme() {
   // O script no index.html já aplicou o tema antes da página aparecer.
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'dark');
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('theme', theme); } catch { /* ignora */ }
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#111214' : '#f5f4f0');
@@ -62,13 +84,25 @@ function useFileExists(url) {
   return ok;
 }
 
+// A foto só ocupa espaço quando existe em public/img/.
+function useImageExists(url) {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => setOk(true);
+    img.src = url;
+    return () => { img.onload = null; };
+  }, [url]);
+  return ok;
+}
+
 function useReveal() {
   useEffect(() => {
     const els = document.querySelectorAll('[data-reveal]');
-    if (reduceMotion()) { els.forEach((el) => el.classList.add('in')); return undefined; }
+    if (reduceMotion()) { els.forEach((el) => el.setAttribute('data-in', '')); return undefined; }
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.setAttribute('data-in', ''); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -10% 0px' });
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
@@ -79,7 +113,7 @@ function LangSwitch({ lang, setLang }) {
   return (
     <div className="lang" role="group" aria-label="Idioma / Language / Idioma">
       {LANGS.map((l) => (
-        <button key={l} type="button" aria-pressed={lang === l} title={content[l].langName} onClick={() => setLang(l)}>
+        <button key={l} type="button" aria-pressed={lang === l} title={content[l].langName} onClick={() => { if (l !== lang) withTransition(() => setLang(l)); }}>
           {l.toUpperCase()}
         </button>
       ))}
@@ -90,7 +124,7 @@ function LangSwitch({ lang, setLang }) {
 function ThemeToggle({ theme, toggle, t }) {
   const label = theme === 'dark' ? t.theme.light : t.theme.dark;
   return (
-    <button type="button" className="icon-btn" onClick={toggle} aria-label={label} title={label}>
+    <button type="button" className="icon-btn" onClick={(e) => { const el = e.currentTarget; withTransition(toggle, el); }} aria-label={label} title={label}>
       {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
     </button>
   );
@@ -117,10 +151,10 @@ function CopyButton({ text, label, done, className = 'btn btn-ghost' }) {
 
 function Section({ id, title, children, lead }) {
   return (
-    <section className="sec" id={id} aria-labelledby={`t-${id}`} data-reveal>
-      <header className="sec-head">
-        <h2 id={`t-${id}`}>{title}</h2>
-        {lead && <p>{lead}</p>}
+    <section className="sec" id={id} aria-labelledby={`t-${id}`}>
+      <header className="sec-head" data-reveal>
+        <h2 id={`t-${id}`} className="rv">{title}</h2>
+        {lead && <p className="rv">{lead}</p>}
       </header>
       {children}
     </section>
@@ -173,7 +207,7 @@ function Gallery({ open, onClose, lang, t }) {
             <button type="button" className="icon-btn" onClick={onClose} aria-label={t.gallery.close} autoFocus><X size={18} /></button>
           </div>
           <figure className="gallery-figure">
-            <img src={img.src} alt={pick(img.alt, lang)} width="1440" height="900" />
+            <img key={img.src} src={img.src} alt={pick(img.alt, lang)} width="1440" height="900" />
             <figcaption>{pick(img.alt, lang)}</figcaption>
           </figure>
           {images.length > 1 && (
@@ -198,41 +232,68 @@ function Gallery({ open, onClose, lang, t }) {
 /* ---------- projeto ---------- */
 function ProjectCard({ project, lang, t, openGallery }) {
   const info = t.projects.items[project.id];
-  const hasImages = project.images.length > 0;
+  const { images } = project;
+  const [i, setI] = useState(0);
+  const go = (d) => setI((n) => (n + d + images.length) % images.length);
+  const thumbsRef = useRef(null);
+
+  // Mantém a miniatura ativa visível, sem mexer na rolagem da página.
+  useEffect(() => {
+    const list = thumbsRef.current;
+    const el = list?.children[i];
+    if (!el) return;
+    list.scrollTo({ left: el.offsetLeft - (list.clientWidth - el.offsetWidth) / 2, behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }, [i]);
+
   return (
     <article className="project">
-      {hasImages ? (
-        <button type="button" className="frame" onClick={() => openGallery(project, 0)} aria-label={`${t.projects.gallery}: ${info.name}`}>
+      <div className="stage" data-reveal>
+        <button type="button" className="frame rv" onClick={() => openGallery(project, i)} aria-label={`${t.projects.gallery}: ${info.name}`}>
           <span className="frame-bar" aria-hidden="true"><i /><i /><i /></span>
-          <img src={project.images[0].src} alt={pick(project.images[0].alt, lang)} width="1440" height="900" loading="lazy" />
-          <span className="frame-badge"><Images size={15} aria-hidden="true" />{project.images.length} {t.projects.photos}</span>
+          <span className="frame-view">
+            <img key={images[i].src} src={images[i].src} alt={pick(images[i].alt, lang)} width="1440" height="900" />
+          </span>
+          <span className="frame-badge" aria-hidden="true"><Maximize2 size={14} />{t.projects.gallery}</span>
         </button>
-      ) : (
-        <div className="cover" aria-hidden="true">
-          <span className="cover-repo">{project.id}</span>
-          <span className="cover-stack">{project.stack.slice(0, 3).join(' · ')}</span>
-        </div>
-      )}
 
-      <div className="project-body">
-        <p className="project-meta"><span className="mono">{project.id}</span><span>{project.year}</span></p>
-        <h3>{info.name}</h3>
-        <p className="project-summary">{info.summary}</p>
-        <ul className="points" aria-label={t.projects.highlights}>
-          {info.points.map((p) => <li key={p}>{p}</li>)}
-        </ul>
-        <ul className="tags" aria-label="Stack">
-          {project.stack.map((s) => <li key={s}>{s}</li>)}
-        </ul>
-        <div className="project-actions">
-          <a className="btn btn-ghost btn-sm" href={project.url} target="_blank" rel="noreferrer">
-            <Github size={16} aria-hidden="true" />{t.projects.repo}<ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-          {hasImages && (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => openGallery(project, 0)}>
-              <Images size={16} aria-hidden="true" />{t.projects.gallery}
+        <div className="stage-bar rv">
+          <p className="stage-caption" aria-live="polite">
+            <span className="mono">{String(i + 1).padStart(2, '0')}/{images.length}</span>{pick(images[i].alt, lang)}
+          </p>
+          <div className="stage-nav">
+            <button type="button" className="icon-btn" onClick={() => go(-1)} aria-label={t.gallery.prev}><ChevronLeft size={18} /></button>
+            <button type="button" className="icon-btn" onClick={() => go(1)} aria-label={t.gallery.next}><ChevronRight size={18} /></button>
+          </div>
+        </div>
+
+        <div className="stage-thumbs rv" ref={thumbsRef}>
+          {images.map((im, n) => (
+            <button key={im.src} type="button" aria-current={n === i ? 'true' : undefined} aria-label={`${n + 1}: ${pick(im.alt, lang)}`} onClick={() => setI(n)}>
+              <img src={im.src} alt="" width="144" height="90" />
             </button>
-          )}
+          ))}
+        </div>
+      </div>
+
+      <div className="project-body" data-reveal>
+        <div className="rv">
+          <p className="project-meta"><span className="mono">{project.id}</span><span>{project.year}</span></p>
+          <h3>{info.name}</h3>
+          <p className="project-summary">{info.summary}</p>
+          <div className="project-actions">
+            <a className="btn btn-solid btn-sm" href={project.url} target="_blank" rel="noreferrer">
+              <Github size={16} aria-hidden="true" />{t.projects.repo}<ArrowUpRight size={14} aria-hidden="true" className="nudge" />
+            </a>
+          </div>
+        </div>
+        <div className="rv">
+          <h4 className="group-title">{t.projects.highlights}</h4>
+          <ul className="points">
+            {info.points.map((p) => <li key={p}>{p}</li>)}
+          </ul>
+          <ul className="tags" aria-label="Stack">
+            {project.stack.map((s) => <li key={s}>{s}</li>)}
+          </ul>
         </div>
       </div>
     </article>
@@ -241,16 +302,16 @@ function ProjectCard({ project, lang, t, openGallery }) {
 
 function Timeline({ title, items, t }) {
   return (
-    <div className="timeline-group">
-      <h3 className="group-title">{title}</h3>
+    <div className="timeline-group" data-reveal>
+      <h3 className="group-title rv">{title}</h3>
       <ol className="timeline">
         {items.map((it) => (
-          <li key={it.title} className={it.current ? 'is-current' : ''}>
+          <li key={it.title} className={it.current ? 'rv is-current' : 'rv'}>
             <p className="tl-period">{it.period}</p>
             <div className="tl-body">
               <h4>
                 {it.title}
-                {it.current && <span className="pill">{t.experience.current}</span>}
+                {it.current && it.period !== t.experience.current && <span className="pill">{t.experience.current}</span>}
               </h4>
               <p className="tl-place">{it.place}</p>
               {it.text && <p className="tl-text">{it.text}</p>}
@@ -268,11 +329,11 @@ const SECTION_IDS = content.pt.nav.map(([id]) => id);
 function App() {
   const [lang, setLang] = useState(initialLang);
   const [theme, toggleTheme] = useTheme();
-  const [photoFailed, setPhotoFailed] = useState(false);
   const [sent, setSent] = useState(false);
   const [gallery, setGallery] = useState(null);
   const active = useActiveSection(SECTION_IDS);
   const hasCv = useFileExists(profile.cv);
+  const hasPhoto = useImageExists(profile.photo);
   const t = content[lang];
   const chipsRef = useRef(null);
   useReveal();
@@ -366,19 +427,17 @@ function App() {
 
         <main className="content" id="main">
           <Section id="sobre" title={t.about.title}>
-            <div className="about">
-              <div className="prose">
-                {t.about.body.map((p) => <p key={p}>{p}</p>)}
+            <div className="about" data-photo={hasPhoto ? '' : undefined}>
+              <div className="prose" data-reveal>
+                {t.about.body.map((p) => <p key={p} className="rv">{p}</p>)}
               </div>
-              <aside className="about-side">
-                <figure className="photo">
-                  {photoFailed
-                    ? <div className="photo-fallback" role="img" aria-label={t.about.photoAlt}>{profile.initials}</div>
-                    : <img src={profile.photo} alt={t.about.photoAlt} width="240" height="300" loading="lazy" onError={() => setPhotoFailed(true)} />}
-                </figure>
+              <aside className="about-side" data-reveal>
+                {hasPhoto && (
+                  <figure className="photo rv"><img src={profile.photo} alt={t.about.photoAlt} width="240" height="300" /></figure>
+                )}
                 <dl className="facts">
                   {t.about.facts.map(([k, v]) => (
-                    <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+                    <div key={k} className="rv"><dt>{k}</dt><dd>{v}</dd></div>
                   ))}
                 </dl>
               </aside>
@@ -402,9 +461,9 @@ function App() {
           </Section>
 
           <Section id="skills" title={t.skills.title}>
-            <dl className="skills">
+            <dl className="skills" data-reveal>
               {skillGroups.map((g) => (
-                <div className="skill-row" key={g.id}>
+                <div className="skill-row rv" key={g.id}>
                   <dt>{t.skills.groups[g.id]}</dt>
                   <dd>
                     <ul className="tags">
@@ -417,17 +476,20 @@ function App() {
           </Section>
 
           <Section id="certificados" title={t.certs.title}>
-            <ul className="certs">
+            <ul className="certs" data-reveal>
               {certificates.map((c) => (
-                <li className="cert" key={c.id}>
-                  <span className="cert-ico" aria-hidden="true"><FileText size={20} /></span>
+                <li className="cert rv" key={c.id}>
+                  <span className="cert-ico" aria-hidden="true"><Award size={20} /></span>
                   <div>
                     <p className="cert-issuer">{c.issuer}</p>
                     <h3>{pick(c.title, lang)}</h3>
                     <p className="cert-meta">{pick(c.date, lang)}{c.hours ? ` · ${c.hours} ${t.certs.hours}` : ''}</p>
                     {c.credential && <p className="cert-id">{t.certs.credential} <code>{c.credential}</code></p>}
-                    {c.file && (
-                      <a className="text-link" href={c.file} target="_blank" rel="noreferrer">
+                    <ul className="tags">
+                      {c.skills.map((s) => <li key={pick(s, 'pt')}>{pick(s, lang)}</li>)}
+                    </ul>
+                    {(c.url || c.file) && (
+                      <a className="text-link" href={c.url || c.file} aria-label={`${t.certs.view}: ${pick(c.title, lang)}`} target="_blank" rel="noreferrer">
                         {t.certs.view}<ArrowUpRight size={14} aria-hidden="true" />
                       </a>
                     )}
@@ -438,7 +500,8 @@ function App() {
           </Section>
 
           <Section id="contato" title={t.contact.title}>
-            <div className="contact">
+            <div data-reveal>
+            <div className="contact rv">
               <div className="contact-mail">
                 <p className="contact-headline">{t.contact.headline}</p>
                 <p className="contact-text">{t.contact.text}</p>
@@ -498,6 +561,7 @@ function App() {
                   {sent && <p className="sent" role="status"><Check size={16} aria-hidden="true" />{t.contact.sent}</p>}
                 </div>
               </form>
+            </div>
             </div>
           </Section>
 
