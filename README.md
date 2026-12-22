@@ -1,29 +1,73 @@
-# Portfólio — Rafael Olimpio
+# Portfólio | Rafael Olimpio
 
-React + Vite. Coluna fixa com apresentação e menu (no celular, barra no topo), PT/EN/ES, tema claro e escuro,
-projetos com galeria de telas, certificados, contato com e-mail em destaque e formulário, e SEO pronto.
-Ao imprimir a página (Ctrl+P), ela sai como um currículo limpo.
+Site pessoal de Rafael Olimpio, desenvolvedor full stack e estudante de Ciência da Computação na UNIPÊ. Reúne experiência, projetos, habilidades, certificados e contato em uma única página, em português, inglês e espanhol.
 
-## Rodar
+![Prévia do projeto Agendamento SaaS](public/projetos/agendamento-saas/preview.webp)
+
+## Funcionalidades
+
+- **Três idiomas (PT, EN e ES):** a troca traduz a página inteira.
+- **Tema claro e escuro:** segue a preferência do sistema e guarda a escolha do visitante.
+- **Galeria de telas dos projetos:** navegação por miniaturas, botões e teclado.
+- **Experiência e formação** em linha do tempo, com destaque para a ocupação atual.
+- **Certificados** com código de verificação e acesso ao PDF.
+- **Contato:** e-mail com botão de copiar e formulário que abre a mensagem pronta no aplicativo de e-mail.
+- **Layout responsivo:** menu lateral fixo no desktop e barra de navegação no topo em telas menores.
+- **Acessibilidade:** link para pular ao conteúdo, foco visível e suporte a `prefers-reduced-motion`.
+- **SEO:** Open Graph, dados estruturados (JSON-LD), `sitemap.xml` e `robots.txt` gerados no build.
+- **Folha de estilo para impressão**, em formato de currículo.
+
+## Tecnologias
+
+| Área | Ferramentas |
+| --- | --- |
+| Interface | React 18, CSS puro com variáveis |
+| Build | Vite 6 |
+| Ícones | lucide-react |
+| Tipografia | Fraunces, Geist e Geist Mono (hospedadas com o site, via Fontsource) |
+
+## Como executar
+
+É necessário ter o [Node.js](https://nodejs.org) 18 ou superior.
+
 ```bash
+git clone https://github.com/rafaelolimpiomaia/portfolio-olimpio.git
+cd portfolio-olimpio
 npm install
-npm run dev      # desenvolvimento
-npm run build    # gera a pasta dist/
+npm run dev
 ```
 
-## Onde editar
-Tudo em `src/content.js`: textos PT/EN/ES, e-mail, links, experiência, habilidades, projetos e certificados.
-Os nomes dos projetos são idênticos aos repositórios em github.com/rafaelolimpiomaia.
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | Inicia o ambiente de desenvolvimento |
+| `npm run build` | Gera a versão de produção em `dist/` |
+| `npm run preview` | Exibe localmente a versão de produção |
 
-Arquivos em `public/`:
-- `img/foto.jpg`: sua foto (sem ela aparece o monograma "RO").
-- `curriculo-olimpio.pdf`: seu currículo. O botão "Currículo" só aparece quando o arquivo existe.
-- `projetos/<repositório>/`: as telas de cada projeto (aparecem na galeria).
-- `certificados/`: os PDFs dos certificados.
-- `og-image.png`: imagem exibida ao compartilhar o link (WhatsApp, LinkedIn).
+## Estrutura
 
-## Para o site ser encontrado (SEO)
-1. Publique no Vercel e, em Settings > Environment Variables, crie `SITE_URL` com o endereço final (ex.: `https://seudominio.com`). Ele preenche canonical, Open Graph, `sitemap.xml` e `robots.txt` automaticamente.
-2. Cadastre o site no Google Search Console e envie o `sitemap.xml`.
-3. Coloque o link do site no perfil do GitHub, no LinkedIn e no README de cada repositório.
-4. Um domínio próprio ajuda mais que o endereço .vercel.app.
+```
+src/
+  content.js    textos nos três idiomas, projetos, experiência e certificados
+  main.jsx      componentes e comportamento da página
+  styles.css    temas, layout e responsividade
+public/
+  projetos/     telas de cada projeto
+  certificados/ certificados em PDF
+```
+
+## Personalização
+
+Todo o conteúdo fica em `src/content.js`. Dois arquivos opcionais em `public/` são detectados automaticamente:
+
+- `img/foto.jpg`: foto do perfil. Sem ela, aparece o monograma "RO".
+- `curriculo-olimpio.pdf`: exibe o botão de download do currículo.
+
+## Publicação
+
+O build gera arquivos estáticos, compatíveis com serviços como Vercel e Netlify. Defina a variável de ambiente `SITE_URL` com o endereço final para preencher a URL canônica, o Open Graph, o `sitemap.xml` e o `robots.txt`.
+
+## Contato
+
+- E-mail: [rafamaia1011@gmail.com](mailto:rafamaia1011@gmail.com)
+- LinkedIn: [in/rafaelolimpiomaia](https://www.linkedin.com/in/rafaelolimpiomaia)
+- GitHub: [@rafaelolimpiomaia](https://github.com/rafaelolimpiomaia)
