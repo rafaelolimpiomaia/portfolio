@@ -118,16 +118,10 @@ img{max-width:100%;display:block}
 .about{display:grid;gap:40px}
 .prose{display:grid;gap:18px;max-width:68ch}
 .prose p:first-child{font:400 clamp(19px,1.7vw,22px)/1.5 var(--serif);letter-spacing:-.01em;color:var(--heading)}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
-.facts div{padding:18px 20px;box-shadow:1px 0 0 var(--line),0 1px 0 var(--line)}
-.facts dt{font-size:13px;color:var(--muted)}
-.facts dd{margin-top:2px;font-size:15px;font-weight:500;color:var(--heading);line-height:1.5}
-.about-side{display:grid;gap:22px}
 .photo{aspect-ratio:4/5;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
 .photo img{width:100%;height:100%;object-fit:cover}
 @media (min-width:641px){
   .about[data-photo]{grid-template-columns:minmax(0,1fr) 220px;align-items:start}
-  .about[data-photo] .facts{grid-template-columns:1fr}
 }
 
 /* experiência: linha vertical que se desenha, com um ponto por item */
@@ -297,8 +291,7 @@ img{max-width:100%;display:block}
   .cta .btn{flex:1 1 auto}
   .about{gap:30px}
   .photo{width:150px}
-  .facts{grid-template-columns:1fr}
-  .project-body{grid-template-columns:1fr}
+    .project-body{grid-template-columns:1fr}
   .stage-thumbs button{flex-basis:84px}
   .skill-row{grid-template-columns:1fr;gap:10px}
   .form{grid-template-columns:1fr}

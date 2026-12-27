@@ -441,16 +441,9 @@ function App() {
               <div className="prose" data-reveal>
                 {t.about.body.map((p) => <p key={p} className="rv">{p}</p>)}
               </div>
-              <aside className="about-side" data-reveal>
-                {hasPhoto && (
-                  <figure className="photo rv"><img src={profile.photo} alt={t.about.photoAlt} width="240" height="300" /></figure>
-                )}
-                <dl className="facts">
-                  {t.about.facts.map(([k, v]) => (
-                    <div key={k} className="rv"><dt>{k}</dt><dd>{v}</dd></div>
-                  ))}
-                </dl>
-              </aside>
+              {hasPhoto && (
+                <figure className="photo"><img src={profile.photo} alt={t.about.photoAlt} width="240" height="300" /></figure>
+              )}
             </div>
           </Section>
 
