@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowUp, ArrowUpRight, Award, Check, ChevronLeft, ChevronRight, Copy, Download,
-  Github, Linkedin, Mail, MapPin, Maximize2, Moon, Send, Sun, X,
+  Github, Linkedin, Lock, Mail, MapPin, Maximize2, Moon, Send, Sun, X,
 } from 'lucide-react';
 import { LANGS, certificates, content, profile, projects, skillGroups } from './content.js';
 import '@fontsource-variable/geist';
@@ -61,9 +61,12 @@ function useTheme() {
 function useActiveSection(ids) {
   const [active, setActive] = useState(ids[0]);
   useEffect(() => {
+    // Cada aviso traz só o que mudou, então a lista do que está visível é guardada aqui.
+    const visible = new Set();
     const io = new IntersectionObserver((entries) => {
-      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]) setActive(visible[0].target.id);
+      entries.forEach((e) => { if (e.isIntersecting) visible.add(e.target.id); else visible.delete(e.target.id); });
+      const current = ids.find((id) => visible.has(id));
+      if (current) setActive(current);
     }, { rootMargin: '-25% 0px -60% 0px' });
     ids.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
     return () => io.disconnect();
@@ -251,7 +254,7 @@ function ProjectCard({ project, lang, t, openGallery }) {
         <button type="button" className="frame rv" onClick={() => openGallery(project, i)} aria-label={`${t.projects.gallery}: ${info.name}`}>
           <span className="frame-bar" aria-hidden="true"><i /><i /><i /></span>
           <span className="frame-view">
-            <img key={images[i].src} src={images[i].src} alt={pick(images[i].alt, lang)} width="1440" height="900" />
+            <img key={images[i].src} src={images[i].src} alt={pick(images[i].alt, lang)} width="1440" height="900" loading="lazy" />
           </span>
           <span className="frame-badge" aria-hidden="true"><Maximize2 size={14} />{t.projects.gallery}</span>
         </button>
@@ -269,7 +272,7 @@ function ProjectCard({ project, lang, t, openGallery }) {
         <div className="stage-thumbs rv" ref={thumbsRef}>
           {images.map((im, n) => (
             <button key={im.src} type="button" aria-current={n === i ? 'true' : undefined} aria-label={`${n + 1}: ${pick(im.alt, lang)}`} onClick={() => setI(n)}>
-              <img src={im.src} alt="" width="144" height="90" />
+              <img src={im.src} alt="" width="144" height="90" loading="lazy" />
             </button>
           ))}
         </div>
@@ -280,10 +283,17 @@ function ProjectCard({ project, lang, t, openGallery }) {
           <p className="project-meta"><span className="mono">{project.id}</span><span>{project.year}</span></p>
           <h3>{info.name}</h3>
           <p className="project-summary">{info.summary}</p>
+          <div className="project-about">
+            {info.about.map((p) => <p key={p}>{p}</p>)}
+          </div>
           <div className="project-actions">
-            <a className="btn btn-solid btn-sm" href={project.url} target="_blank" rel="noreferrer">
-              <Github size={16} aria-hidden="true" />{t.projects.repo}<ArrowUpRight size={14} aria-hidden="true" className="nudge" />
-            </a>
+            {project.private ? (
+              <p className="private"><Lock size={15} aria-hidden="true" />{t.projects.privateRepo}</p>
+            ) : (
+              <a className="btn btn-solid btn-sm" href={project.url} target="_blank" rel="noreferrer">
+                <Github size={16} aria-hidden="true" />{t.projects.repo}<ArrowUpRight size={14} aria-hidden="true" className="nudge" />
+              </a>
+            )}
           </div>
         </div>
         <div className="rv">

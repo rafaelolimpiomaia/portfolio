@@ -32,7 +32,7 @@ export const skillGroups = [
   },
 ];
 
-const shot = (n, pt, en, es) => ({ src: `/projetos/agendamento-saas/${String(n).padStart(2, '0')}.webp`, alt: { pt, en, es } });
+const shot = (id, n, pt, en, es) => ({ src: `/projetos/${id}/${String(n).padStart(2, '0')}.webp`, alt: { pt, en, es } });
 
 // Nomes de repositório idênticos aos do GitHub.
 export const projects = [
@@ -42,16 +42,52 @@ export const projects = [
     year: '2026',
     stack: ['Python', 'Django', 'PostgreSQL', 'SQLite', 'Bootstrap', 'WhiteNoise', 'Render'],
     images: [
-      shot(1, 'Página de vendas do produto, com o plano e o botão para começar', 'Product sales page, with the plan and the button to get started', 'Página de ventas del producto, con el plan y el botón para empezar'),
-      shot(2, 'Calendário mensal do salão, com os agendamentos de cada dia', "The salon's monthly calendar, with each day's appointments", 'Calendario mensual del salón, con las citas de cada día'),
-      shot(3, 'Relatório financeiro com faturamento por dia e serviços mais vendidos', 'Financial report with daily revenue and top services', 'Informe financiero con facturación diaria y servicios más vendidos'),
-      shot(4, 'Cadastro de serviços com preço, duração e opção de horário duplo', 'Service management with price, duration and double-slot option', 'Gestión de servicios con precio, duración y opción de horario doble'),
-      shot(5, 'Lista de clientes com número de agendamentos, faltas e bloqueio', 'Customer list with appointment count, no-shows and blocking', 'Lista de clientes con número de citas, ausencias y bloqueo'),
-      shot(6, 'Área do cliente: escolha do serviço na cor da marca do salão', "Customer area: choosing a service in the salon's brand color", 'Área del cliente: elección del servicio en el color de la marca del salón'),
-      shot(7, 'Área do cliente: os próprios agendamentos, com opção de cancelar', 'Customer area: their own appointments, with the option to cancel', 'Área del cliente: sus propias citas, con opción de cancelar'),
-      shot(8, 'Personalização do salão: nome, endereço, Instagram e cor', 'Salon customization: name, address, Instagram and color', 'Personalización del salón: nombre, dirección, Instagram y color'),
-      shot(9, 'Painel master com métricas de todos os salões', 'Master panel with metrics for every salon', 'Panel maestro con métricas de todos los salones'),
-      shot(10, 'Painel master: lista de salões com status e filtros', 'Master panel: salon list with status and filters', 'Panel maestro: lista de salones con estado y filtros'),
+      shot('agendamento-saas', 1, 'Página de vendas do produto, com o plano e o botão para começar', 'Product sales page, with the plan and the button to get started', 'Página de ventas del producto, con el plan y el botón para empezar'),
+      shot('agendamento-saas', 2, 'Calendário mensal do salão, com os agendamentos de cada dia', "The salon's monthly calendar, with each day's appointments", 'Calendario mensual del salón, con las citas de cada día'),
+      shot('agendamento-saas', 3, 'Relatório financeiro com faturamento por dia e serviços mais vendidos', 'Financial report with daily revenue and top services', 'Informe financiero con facturación diaria y servicios más vendidos'),
+      shot('agendamento-saas', 4, 'Cadastro de serviços com preço, duração e opção de horário duplo', 'Service management with price, duration and double-slot option', 'Gestión de servicios con precio, duración y opción de horario doble'),
+      shot('agendamento-saas', 5, 'Lista de clientes com número de agendamentos, faltas e bloqueio', 'Customer list with appointment count, no-shows and blocking', 'Lista de clientes con número de citas, ausencias y bloqueo'),
+      shot('agendamento-saas', 6, 'Área do cliente: escolha do serviço na cor da marca do salão', "Customer area: choosing a service in the salon's brand color", 'Área del cliente: elección del servicio en el color de la marca del salón'),
+      shot('agendamento-saas', 7, 'Área do cliente: os próprios agendamentos, com opção de cancelar', 'Customer area: their own appointments, with the option to cancel', 'Área del cliente: sus propias citas, con opción de cancelar'),
+      shot('agendamento-saas', 8, 'Personalização do salão: nome, endereço, Instagram e cor', 'Salon customization: name, address, Instagram and color', 'Personalización del salón: nombre, dirección, Instagram y color'),
+      shot('agendamento-saas', 9, 'Painel master com métricas de todos os salões', 'Master panel with metrics for every salon', 'Panel maestro con métricas de todos los salones'),
+      shot('agendamento-saas', 10, 'Painel master: lista de salões com status e filtros', 'Master panel: salon list with status and filters', 'Panel maestro: lista de salones con estado y filtros'),
+    ],
+  },
+  {
+    id: 'devtask',
+    private: true, // repositório privado: o site mostra um aviso no lugar do link
+    year: '2026',
+    stack: ['Python', 'FastAPI', 'React', 'TypeScript', 'PostgreSQL', 'Redis', 'Celery', 'Docker'],
+    images: [
+      shot('devtask', 1, 'Painel com indicadores, prazos próximos e tarefas abertas por prioridade', 'Dashboard with indicators, upcoming deadlines and open tasks by priority', 'Panel con indicadores, plazos próximos y tareas abiertas por prioridad'),
+      shot('devtask', 2, 'Quadro Kanban do projeto, com etiquetas, responsáveis e tarefas atrasadas', 'Project Kanban board, with labels, assignees and overdue tasks', 'Tablero Kanban del proyecto, con etiquetas, responsables y tareas atrasadas'),
+      shot('devtask', 3, 'Cronograma com dependências, marcos e caminho crítico', 'Timeline with dependencies, milestones and critical path', 'Cronograma con dependencias, hitos y ruta crítica'),
+      shot('devtask', 4, 'Editor de fluxogramas, com blocos ligados às tarefas do projeto', 'Flowchart editor, with blocks linked to project tasks', 'Editor de diagramas de flujo, con bloques vinculados a las tareas del proyecto'),
+      shot('devtask', 5, 'Quadro branco colaborativo, com outras pessoas ao vivo', 'Collaborative whiteboard, with other people live', 'Pizarra colaborativa, con otras personas en vivo'),
+      shot('devtask', 6, 'Wiki da equipe, com pastas, categorias e páginas vinculadas a projetos', 'Team wiki, with folders, categories and pages linked to projects', 'Wiki del equipo, con carpetas, categorías y páginas vinculadas a proyectos'),
+      shot('devtask', 7, 'Portfólio de projetos com progresso, prazos e nível de risco', 'Project portfolio with progress, deadlines and risk level', 'Portafolio de proyectos con progreso, plazos y nivel de riesgo'),
+      shot('devtask', 8, 'Capacidade da equipe por semana, com alerta de sobrecarga', 'Weekly team capacity, with an overload alert', 'Capacidad del equipo por semana, con alerta de sobrecarga'),
+      shot('devtask', 9, 'Painel de inteligência, com alertas de risco e o motivo de cada um', 'Intelligence panel, with risk alerts and the reason for each one', 'Panel de inteligencia, con alertas de riesgo y el motivo de cada una'),
+      shot('devtask', 10, 'Portal do cliente, onde a entrega é aprovada ou devolvida', 'Client portal, where a delivery is approved or sent back', 'Portal del cliente, donde la entrega se aprueba o se devuelve'),
+    ],
+  },
+  {
+    id: 'securescan',
+    private: true, // repositório privado: o site mostra um aviso no lugar do link
+    year: '2026',
+    stack: ['Python', 'FastAPI', 'React', 'TypeScript', 'PostgreSQL', 'Redis', 'Celery', 'Docker'],
+    images: [
+      shot('securescan', 1, 'Dashboard com a nota de segurança e as vulnerabilidades pendentes', 'Dashboard with the security score and pending vulnerabilities', 'Panel con la nota de seguridad y las vulnerabilidades pendientes'),
+      shot('securescan', 2, 'Gráficos de evolução da nota e das vulnerabilidades', 'Charts showing how the score and vulnerabilities evolve', 'Gráficos de evolución de la nota y de las vulnerabilidades'),
+      shot('securescan', 3, 'Análises em andamento, com progresso e histórico', 'Running analyses, with progress and history', 'Análisis en curso, con progreso e historial'),
+      shot('securescan', 4, 'Lista de vulnerabilidades com severidade, estado e prazo', 'Vulnerability list with severity, status and deadline', 'Lista de vulnerabilidades con severidad, estado y plazo'),
+      shot('securescan', 5, 'Detalhe da vulnerabilidade: o problema, a evidência no código e como corrigir', 'Vulnerability detail: the problem, the evidence in the code and how to fix it', 'Detalle de la vulnerabilidad: el problema, la evidencia en el código y cómo corregirla'),
+      shot('securescan', 6, 'Pull Request reprovado por trazer uma vulnerabilidade nova', 'Pull Request rejected for introducing a new vulnerability', 'Pull Request rechazado por introducir una vulnerabilidad nueva'),
+      shot('securescan', 7, 'Correção proposta, com o diff e o resultado dos testes', 'Proposed fix, with the diff and the test results', 'Corrección propuesta, con el diff y el resultado de las pruebas'),
+      shot('securescan', 8, 'Inventário de dependências por ecossistema e licença', 'Dependency inventory by ecosystem and license', 'Inventario de dependencias por ecosistema y licencia'),
+      shot('securescan', 9, 'Prazos de correção definidos por severidade', 'Remediation deadlines set by severity', 'Plazos de corrección definidos por severidad'),
+      shot('securescan', 10, 'Geração de relatórios por período, formato e tipo de análise', 'Report generation by period, format and analysis type', 'Generación de informes por período, formato y tipo de análisis'),
     ],
   },
 ];
@@ -156,8 +192,9 @@ export const content = {
     },
     projects: {
       title: 'Projetos',
-      lead: 'Um produto completo, da página de vendas ao painel de gestão.',
+      lead: 'Três plataformas web, com telas reais e dados de demonstração.',
       repo: 'Repositório',
+      privateRepo: 'Repositório privado',
       gallery: 'Ampliar telas',
       photos: 'telas',
       all: 'Ver todos os repositórios no GitHub',
@@ -166,11 +203,45 @@ export const content = {
         'agendamento-saas': {
           name: 'Sistema de agendamento multiempresa',
           summary: 'Plataforma SaaS para salões, barbearias e esmalterias gerenciarem seus agendamentos. Desenvolvida em dupla com Erick Amorim.',
+          about: [
+            'O cliente escolhe o serviço, o dia e o horário por conta própria. O salão acompanha a agenda, os clientes e o faturamento em um painel só seu, sem depender de caderno ou de conversas no WhatsApp.',
+            'Vários estabelecimentos usam o mesmo sistema com os dados separados, e um painel master reúne todos eles.',
+          ],
           points: [
             'Painel administrativo isolado para cada estabelecimento',
             'Área do cliente personalizada com a cor e os dados do salão',
             'Relatório financeiro e notificações internas',
             'Painel master para acompanhar todos os salões',
+          ],
+        },
+        devtask: {
+          name: 'DevTask: gestão de projetos e equipes',
+          summary: 'Plataforma SaaS que reúne tarefas, planejamento e conhecimento da equipe em um só lugar.',
+          about: [
+            'O DevTask resolve um problema comum em equipes de produto e engenharia: informação espalhada entre planilhas, conversas e e-mails, e prazos que estouram sem aviso.',
+            'O trabalho do dia a dia fica no quadro, no calendário e no controle de tempo. O planejamento conta com cronograma, capacidade da equipe, metas e portfólio. Cada organização tem os dados isolados até no banco de dados.',
+          ],
+          points: [
+            'Quadro Kanban e quadro branco atualizados em tempo real',
+            'Cronograma com dependências e cálculo do caminho crítico',
+            'Alertas de risco, com a explicação de cada um',
+            'Portal para o cliente acompanhar e aprovar entregas',
+            'Verificação em duas etapas, papéis de acesso e auditoria',
+          ],
+        },
+        securescan: {
+          name: 'SecureScan: análise de segurança de código',
+          summary: 'Conecta-se ao GitHub, procura vulnerabilidades nos repositórios e acompanha cada uma até a correção.',
+          about: [
+            'O SecureScan junta ferramentas reconhecidas, como Opengrep, Gitleaks, OSV-Scanner e Trivy, em um único resultado. Ele encontra falhas no código, segredos expostos, dependências vulneráveis e erros de infraestrutura.',
+            'Cada repositório recebe uma nota de segurança, que mostra a evolução a cada análise. O código analisado nunca é executado, e as ferramentas rodam em ambiente isolado. O projeto ainda não foi publicado.',
+          ],
+          points: [
+            'Análise manual, agendada, a cada push ou em cada Pull Request',
+            'Pull Requests avaliados conforme os critérios da equipe',
+            'Prazos de correção por severidade, com avisos',
+            'Inventário de dependências e licenças, com exportação SBOM',
+            'Relatórios em PDF, CSV, JSON e SARIF',
           ],
         },
       },
@@ -253,8 +324,9 @@ export const content = {
     },
     projects: {
       title: 'Projects',
-      lead: 'A complete product, from the sales page to the management panel.',
+      lead: 'Three web platforms, shown with real screens and demo data.',
       repo: 'Repository',
+      privateRepo: 'Private repository',
       gallery: 'Enlarge screens',
       photos: 'screens',
       all: 'See all repositories on GitHub',
@@ -263,11 +335,45 @@ export const content = {
         'agendamento-saas': {
           name: 'Multi-tenant scheduling system',
           summary: 'A SaaS platform for salons, barbershops and nail studios to manage their appointments. Built as a pair with Erick Amorim.',
+          about: [
+            'Customers choose the service, day and time on their own. The salon follows its schedule, customers and revenue in its own panel, without relying on a notebook or WhatsApp conversations.',
+            'Several businesses use the same system with their data kept separate, and a master panel brings them all together.',
+          ],
           points: [
             'Isolated admin panel for each business',
             'Customer area customized with the salon’s color and details',
             'Financial report and internal notifications',
             'Master panel to oversee every salon',
+          ],
+        },
+        devtask: {
+          name: 'DevTask: project and team management',
+          summary: 'A SaaS platform that brings tasks, planning and team knowledge together in one place.',
+          about: [
+            'DevTask solves a common problem in product and engineering teams: information scattered across spreadsheets, chats and emails, and deadlines missed without warning.',
+            'Daily work lives in the board, the calendar and time tracking. Planning relies on a timeline, team capacity, goals and a portfolio. Each organization has its data isolated all the way down to the database.',
+          ],
+          points: [
+            'Kanban board and whiteboard updated in real time',
+            'Timeline with dependencies and critical path calculation',
+            'Risk alerts, each with an explanation',
+            'Portal for clients to follow and approve deliveries',
+            'Two-step verification, access roles and audit trail',
+          ],
+        },
+        securescan: {
+          name: 'SecureScan: code security analysis',
+          summary: 'Connects to GitHub, looks for vulnerabilities in repositories and tracks each one until it is fixed.',
+          about: [
+            'SecureScan combines well-known tools, such as Opengrep, Gitleaks, OSV-Scanner and Trivy, into a single result. It finds code flaws, exposed secrets, vulnerable dependencies and infrastructure mistakes.',
+            'Each repository gets a security score that shows its progress with every analysis. The analyzed code is never executed, and the tools run in an isolated environment. The project has not been released yet.',
+          ],
+          points: [
+            'Manual, scheduled, per-push or per-Pull-Request analysis',
+            'Pull Requests evaluated against the team’s criteria',
+            'Remediation deadlines by severity, with alerts',
+            'Dependency and license inventory, with SBOM export',
+            'Reports in PDF, CSV, JSON and SARIF',
           ],
         },
       },
@@ -350,8 +456,9 @@ export const content = {
     },
     projects: {
       title: 'Proyectos',
-      lead: 'Un producto completo, de la página de ventas al panel de gestión.',
+      lead: 'Tres plataformas web, con pantallas reales y datos de demostración.',
       repo: 'Repositorio',
+      privateRepo: 'Repositorio privado',
       gallery: 'Ampliar pantallas',
       photos: 'pantallas',
       all: 'Ver todos los repositorios en GitHub',
@@ -360,11 +467,45 @@ export const content = {
         'agendamento-saas': {
           name: 'Sistema de reservas multiempresa',
           summary: 'Plataforma SaaS para que salones, barberías y estudios de uñas gestionen sus citas. Desarrollada en pareja con Erick Amorim.',
+          about: [
+            'El cliente elige el servicio, el día y la hora por su cuenta. El salón sigue la agenda, los clientes y la facturación en un panel propio, sin depender de un cuaderno ni de conversaciones de WhatsApp.',
+            'Varios establecimientos usan el mismo sistema con los datos separados, y un panel maestro los reúne a todos.',
+          ],
           points: [
             'Panel administrativo aislado para cada establecimiento',
             'Área del cliente personalizada con el color y los datos del salón',
             'Informe financiero y notificaciones internas',
             'Panel maestro para supervisar todos los salones',
+          ],
+        },
+        devtask: {
+          name: 'DevTask: gestión de proyectos y equipos',
+          summary: 'Plataforma SaaS que reúne tareas, planificación y conocimiento del equipo en un solo lugar.',
+          about: [
+            'DevTask resuelve un problema común en equipos de producto e ingeniería: información dispersa entre hojas de cálculo, chats y correos, y plazos que se incumplen sin aviso.',
+            'El trabajo diario está en el tablero, el calendario y el control de tiempo. La planificación cuenta con cronograma, capacidad del equipo, metas y portafolio. Cada organización tiene sus datos aislados incluso en la base de datos.',
+          ],
+          points: [
+            'Tablero Kanban y pizarra actualizados en tiempo real',
+            'Cronograma con dependencias y cálculo de la ruta crítica',
+            'Alertas de riesgo, con la explicación de cada una',
+            'Portal para que el cliente siga y apruebe las entregas',
+            'Verificación en dos pasos, roles de acceso y auditoría',
+          ],
+        },
+        securescan: {
+          name: 'SecureScan: análisis de seguridad de código',
+          summary: 'Se conecta a GitHub, busca vulnerabilidades en los repositorios y sigue cada una hasta su corrección.',
+          about: [
+            'SecureScan reúne herramientas reconocidas, como Opengrep, Gitleaks, OSV-Scanner y Trivy, en un único resultado. Encuentra fallos en el código, secretos expuestos, dependencias vulnerables y errores de infraestructura.',
+            'Cada repositorio recibe una nota de seguridad que muestra su evolución en cada análisis. El código analizado nunca se ejecuta, y las herramientas funcionan en un entorno aislado. El proyecto aún no se ha publicado.',
+          ],
+          points: [
+            'Análisis manual, programado, en cada push o en cada Pull Request',
+            'Pull Requests evaluados según los criterios del equipo',
+            'Plazos de corrección por severidad, con avisos',
+            'Inventario de dependencias y licencias, con exportación SBOM',
+            'Informes en PDF, CSV, JSON y SARIF',
           ],
         },
       },
